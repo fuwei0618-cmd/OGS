@@ -346,6 +346,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .hcol dt{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--clay-ink)}
 .hcol dd{margin:2px 0 0;font-size:14px}
 .hcol .more{font-size:12px;color:var(--muted)}
+#cando .hcol{cursor:default}#cando dl{gap:8px}#cando dd{font-size:13.5px}
 /* iPad：框架放大，守則排成兩欄 */
 @media (min-width:820px){
   .wrap{max-width:1000px}
@@ -422,14 +423,9 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
     <div class="htl-top"><p class="lede">往右滑看下一段，「現在」會自動標出來。點一段看完整內容。</p><button class="mini" id="stageAll" aria-pressed="false">展開全部</button></div>
     <div class="htl" id="htl" role="list" aria-label="恢復階段時間線"></div>
 
-    <h2>什麼時候可以回去重訓、水療</h2>
-    <p class="lede">網路資料整理，實際以羅醫師回診時說的為準。醫師說過：1 個月內不運動、1 個月後可以騎車。</p>
-    <div class="gym">
-      <div class="gs"><b>術後 1 個月內</b><span>12/18–1/17</span><p>不運動、不重訓。只散步，2 週後約 15 分鐘。</p><p class="gw"><b>水</b>第 1 週擦澡、躺著洗頭；之後溫水淋浴，不泡澡。</p></div>
-      <div class="gs"><b>1 個月～6 週</b><span>1/18–1/28</span><p>散步、快走等輕度有氧，可以騎車。還不能重訓。</p><p class="gw"><b>水</b>還是只淋浴。口內傷口約 6 週才長好，先不要泡水療池、游泳。</p></div>
-      <div class="gs"><b>6–8 週</b><span>約 1/29–2/12</span><p>回診確認骨頭癒合後，才能試<b>極輕量</b>重訓：平常重量的 30–50%，以喚醒肌肉為主。</p><p class="gw"><b>水</b>回診確認傷口長好，可以試<b>溫水</b>水療、游泳。水柱不要對著臉，不要潛水、不要含到池水。</p></div>
-      <div class="gs"><b>3 個月以後</b><span>約 3/18 起</span><p>醫師確認癒合良好，再慢慢恢復平常的重訓。拳擊、格鬥這類會撞到臉的，3–6 個月內都避免。</p><p class="gw"><b>水</b>熱水 SPA、烤箱、蒸氣室比較安全。臉如果又腫、傷口痛就先停。</p></div>
-    </div>
+    <h2>什麼時候可以⋯⋯</h2>
+    <div class="htl-top"><p class="lede">重訓、水療、唱歌、街演、騎車、營養品、燙染髮、保養，排在同一條時間線。往右滑看下一段，「現在」會自動標出來。網路資料整理，實際以羅醫師說的為準。</p></div>
+    <div class="htl" id="cando" role="list" aria-label="什麼時候可以時間線"></div>
     <div class="card" style="margin-top:10px">
       <h3>回去重訓、水療時的守則</h3>
       <ul style="margin:0;padding-left:1.1em">
@@ -441,14 +437,16 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
       </ul>
       <p class="lede" style="margin:8px 0 0">回健身房前，先跟教練說你做過正顎手術、哪天開始可以練、哪些動作先不做。前幾週吃不多，肌肉會掉一些，蛋白質要補夠再回去練。</p>
     </div>
-
-    <h2>什麼時候可以唱歌、街演</h2>
-    <p class="lede">網路資料整理，實際以羅醫師回診時說的為準。重點是嘴巴能張多大、傷口有沒有長好，不是天數。</p>
-    <div class="gym">
-      <div class="gs"><b>術後 1 個月內</b><span>12/18–1/17</span><p>不唱歌、不哼。可以做<b>不出聲的</b>：腹式呼吸（彈性腰帶）、聽歌浸泡、腦內唱（題組的「腦內」題）。</p><p class="gw"><b>街演</b>停。整理歌單、看以前的影片、挑術後第一場要唱的熟歌。</p></div>
-      <div class="gs"><b>1 個月～6 週</b><span>1/18–1/28</span><p>說話正常、不痛之後，可以<b>閉嘴輕哼</b>：中音域、小聲、一次 10 分鐘以內。不唱高音，不要硬把嘴張大。</p><p class="gw"><b>街演</b>還不行。可以去看別人街演，或錄自己哼的聲音。</p></div>
-      <div class="gs"><b>6–8 週</b><span>約 1/29–2/12</span><p>回診確認開口度和傷口後，用<b>「嗚、咿」</b>小母音唱副歌，音量 3 成，再慢慢加歌詞。可以跟朋友去 KTV 小唱。</p><p class="gw"><b>街演</b>先不要。咬合變了，ㄙ、ㄕ、ㄈ 的發音可能不一樣，先錄音聽一聽。</p></div>
-      <div class="gs"><b>3 個月以後</b><span>約 3/18 起</span><p>醫師確認癒合良好，再慢慢回到正常練唱、高音和大聲。</p><p class="gw"><b>街演</b>第一場排短的：30–60 分鐘、全唱熟歌，麥克風開大一點、自己唱小聲一點。</p></div>
+    <div class="card" style="margin-top:10px">
+      <h3>營養品的守則</h3>
+      <ul style="margin:0;padding-left:1.1em">
+        <li><b>手術前 1–2 週先停會影響凝血的</b>：魚油、維生素 E、銀杏、薑黃、人參、大蒜精、納豆類。其他的也全部列給醫師或麻醉科看過</li>
+        <li><b>術後先把蛋白質補夠</b>：安素、高蛋白是主角。頭髮也是蛋白質做的，蛋白質不夠，吃再多養髮的也沒用</li>
+        <li><b>保健品等醫師說可以再吃</b>，選粉狀、液狀，或小顆、可以磨碎的</li>
+        <li><b>鎂</b>會讓排便變軟，術後便秘時有幫助，但吃太多會拉肚子；<b>鐵</b>反而容易便秘，抽血偏低才需要補</li>
+        <li><b>鎂、鈣、鐵、鋅</b>跟抗生素一起吃會互相影響吸收，至少隔 2 小時</li>
+        <li>大手術後 2–4 個月常常會掉髮，這是暫時的，通常半年到一年會長回來</li>
+      </ul>
     </div>
     <div class="card" style="margin-top:10px">
       <h3>回去唱歌、街演時的守則</h3>
@@ -461,7 +459,6 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
       </ul>
       <p class="lede" style="margin:8px 0 0">回診時可以直接問醫師：「哪天可以開始哼歌？哪天可以正常唱歌、大聲唱？」問到的日期記在這裡。</p>
     </div>
-
     <h2 class="inlh">每個階段帶多少<small>哥哥家每天一組：1 罐安素 + 1 瓶高蛋白 + 1 包滴雞精 + 1 杯濃湯。醫院前三天胃口小，醫院也會提供流質，帶這些當點心就夠。</small></h2>
     <div class="tablewrap"><table class="nutri"><colgroup><col style="width:24%"><col><col><col><col></colgroup>
       <thead><tr><th>階段</th><th>安素</th><th>高蛋白飲</th><th>滴雞精</th><th>明治濃湯</th></tr></thead>
@@ -1059,6 +1056,29 @@ htl.addEventListener('click',e=>{const c=e.target.closest('.hcol');if(!c||allOpe
 $('#stageAll').onclick=()=>{allOpen=!allOpen;renderStage();};
 renderStage();
 setTimeout(()=>{const n=htl.querySelector('.now');if(n)htl.scrollLeft=n.offsetLeft-16;},50);
+
+/* 什麼時候可以：同一條橫向時間線 */
+const CANDO_ROWS=['重訓','水療','唱歌','街演','騎車','營養品','燙染髮','保養化妝'];
+const CANDO=[
+ {name:'術前',date:'現在～12/17',from:-99999,to:-1,c:[
+  '已暫停，術後再回來。','可以照常。','可以照常。多錄幾段自己唱歌、說話的聲音，術後拿來對照。','可以照常。','照常。',
+  '<b>手術前 1–2 週先停</b>魚油、維生素 E、銀杏、薑黃、人參這類會影響凝血的。全部列給醫師看。',
+  '<b>術前是最後機會</b>：想燙、染、剪，最晚術前一週做完，術後一兩個月都不方便。','手術當天不化妝、不擦指甲油、不戴隱形眼鏡。']},
+ {name:'術後 1 個月內',date:'12/18–1/17',from:0,to:30,c:[
+  '不運動。只散步，2 週後約 15 分鐘。','第 1 週擦澡、躺著洗頭；之後溫水淋浴，不泡澡。','不唱、不哼。可以做不出聲的：腹式呼吸、聽歌、腦內唱。','停。整理歌單，挑術後第一場要唱的熟歌。','不騎。醫師說 1 個月後才可以。',
+  '先靠安素、高蛋白補蛋白質。保健品等醫師說可以再吃。','不燙不染。洗頭躺著洗或請人幫忙，不要去美髮院仰躺洗。','只做溫和保濕，嘴唇擦凡士林。不化妝、不去角質。']},
+ {name:'1 個月～6 週',date:'1/18–1/28',from:31,to:42,c:[
+  '散步、快走等輕度有氧。還不能重訓。','還是只淋浴。口內傷口約 6 週才長好，先不泡池、不游泳。','說話正常、不痛之後，閉嘴輕哼：中音域、小聲、一次 10 分鐘內。','還不行。可以去看別人街演、錄自己哼。','可以騎了。安全帽扣帶不要勒到下巴，先騎短程。',
+  '醫師同意後可以吃養髮的：B 群、鋅、維生素 D；鐵抽血偏低才補。','先不燙染。可以剪髮，坐著剪、不要仰躺洗頭。','消腫後可以淡妝，避開傷口和還麻的地方，卸妝要輕。']},
+ {name:'6 週～3 個月',date:'1/29–3/17',from:43,to:89,c:[
+  '6–8 週回診確認骨頭癒合後，試<b>極輕量</b>：平常重量的 30–50%。','傷口長好可以試溫水水療、游泳。水柱不對臉、不潛水、不含池水。','回診確認開口度後，用「嗚、咿」小母音唱副歌，音量 3 成。可以 KTV 小唱。','先不要。咬合變了，先錄音聽ㄙ、ㄕ、ㄈ的發音。','照常。',
+  '繼續吃。掉髮通常這時候開始明顯，不用慌，會長回來。','回診確認後可以燙染。選能坐著或側躺洗頭的店，跟設計師說做過臉部手術。','可以慢慢恢復平常的保養。']},
+ {name:'3 個月以後',date:'3/18 起',from:90,to:99999,c:[
+  '醫師確認後慢慢恢復平常重訓。會撞到臉的拳擊、格鬥，3–6 個月內避免。','熱水 SPA、烤箱、蒸氣室都可以。臉又腫、傷口痛就先停。','慢慢回到正常練唱、高音和大聲。','第一場排短的：30–60 分鐘、全唱熟歌，麥克風開大、自己唱小聲。','照常。',
+  '掉髮高峰大約在 3–4 個月，持續補蛋白質，半年到一年會長回來。','照常。掉髮期髮質比較脆弱，燙染的間隔拉長一點。','臉部按摩、醫美、電音波這類，先問醫師（通常 6 個月後）。']}];
+(()=>{const el=$('#cando');const ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);
+  el.innerHTML=CANDO.map((x,i)=>`<article class="hcol open${i===ni?' now':''}${ni>i?' past':''}" role="listitem"><div class="hdot"></div><div class="hhd"><b>${x.name}</b><span class="hex tan">${x.date}</span></div>${i===ni?'<span class="hnow">現在</span>':''}<dl>${CANDO_ROWS.map((r,k)=>`<div><dt>${r}</dt><dd>${x.c[k]}</dd></div>`).join('')}</dl></article>`).join('');
+  setTimeout(()=>{const n=el.querySelector('.now');if(n)el.scrollLeft=n.offsetLeft-16;},60);})();
 
 
 /* 照護守則（情境式）：點「現在的情況」看該怎麼做 */
