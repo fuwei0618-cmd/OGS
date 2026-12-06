@@ -346,7 +346,22 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .hcol dt{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--clay-ink)}
 .hcol dd{margin:2px 0 0;font-size:14px}
 .hcol .more{font-size:12px;color:var(--muted)}
-#cando .hcol{cursor:default}#cando dl{gap:8px}#cando dd{font-size:13.5px}
+.cdo-key{display:flex;gap:8px;margin:0 0 8px;font-size:12px}
+.ck{border-radius:999px;padding:2px 10px;font-weight:700}
+.ck.x,.cdo .x{background:#f2dcd4;color:#93402f}.ck.m,.cdo .m{background:#f3e7c9;color:#7d5f1f}.ck.o,.cdo .o{background:#dde7d2;color:#466133}
+.cdo{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:13px}
+.cdo th,.cdo td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cdo thead th{font-weight:700;text-align:center;padding:8px 4px;line-height:1.3;background:var(--surface)}
+.cdo thead th small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.cdo thead th.now{color:var(--olive)}.cdo thead th.now small::after{content:'・現在';color:var(--olive);font-weight:700}
+.cdo tbody th{position:sticky;left:0;background:var(--surface);text-align:left;white-space:nowrap;padding:4px 10px;z-index:1;font-size:14px}
+.cdo thead th:first-child{position:sticky;left:0;z-index:2}
+.cdo td.now{background:color-mix(in srgb,var(--olive) 10%,var(--surface))}
+.cdo td button{display:block;width:100%;min-height:40px;border:2px solid transparent;border-radius:8px;font:inherit;font-weight:700;font-size:13px;line-height:1.3;padding:4px;cursor:pointer}
+.cdo td button.sel{border-color:var(--ink)}
+.cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
+.cdo-det{margin-top:10px}.cdo-det b{font-family:var(--display);font-size:16px}.cdo-det p{margin:6px 0 0}
+@media (min-width:820px){.cdo{font-size:14px}.cdo td button{min-height:46px;font-size:14px}}
 /* iPad：框架放大，守則排成兩欄 */
 @media (min-width:820px){
   .wrap{max-width:1000px}
@@ -424,8 +439,10 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
     <div class="htl" id="htl" role="list" aria-label="恢復階段時間線"></div>
 
     <h2>什麼時候可以⋯⋯</h2>
-    <div class="htl-top"><p class="lede">重訓、水療、唱歌、街演、騎車、營養品、燙染髮、保養，排在同一條時間線。往右滑看下一段，「現在」會自動標出來。網路資料整理，實際以羅醫師說的為準。</p></div>
-    <div class="htl" id="cando" role="list" aria-label="什麼時候可以時間線"></div>
+    <p class="lede">一列一件事，往右看什麼時候可以。點格子看詳細說明。網路資料整理，實際以羅醫師說的為準。</p>
+    <div class="cdo-key"><span class="ck x">不行</span><span class="ck m">有條件</span><span class="ck o">可以</span></div>
+    <div class="tablewrap cdo-wrap"><table class="cdo" id="cando"></table></div>
+    <div class="card cdo-det" id="candoDet"></div>
     <div class="card" style="margin-top:10px">
       <h3>回去重訓、水療時的守則</h3>
       <ul style="margin:0;padding-left:1.1em">
@@ -1081,9 +1098,18 @@ const CANDO=[
   '醫師確認後慢慢恢復平常重訓。會撞到臉的拳擊、格鬥，3–6 個月內避免。','熱水 SPA、烤箱、蒸氣室都可以。臉又腫、傷口痛就先停。','慢慢回到正常練唱、高音和大聲。','第一場排短的：30–60 分鐘、全唱熟歌，麥克風開大、自己唱小聲。','照常。',
   '掉髮高峰大約在 3–4 個月，持續補蛋白質，半年到一年會長回來。','照常。掉髮期髮質比較脆弱，燙染的間隔拉長一點。','臉部按摩、醫美、電音波這類，先問醫師（通常 6 個月後）。',
   '照常，適量。','長途也可以。']}];
-(()=>{const el=$('#cando');const ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);
-  el.innerHTML=CANDO.map((x,i)=>`<article class="hcol open${i===ni?' now':''}${ni>i?' past':''}" role="listitem"><div class="hdot"></div><div class="hhd"><b>${x.name}</b><span class="hex tan">${x.date}</span></div>${i===ni?'<span class="hnow">現在</span>':''}<dl>${CANDO_ROWS.map((r,k)=>`<div><dt>${r}</dt><dd>${x.c[k]}</dd></div>`).join('')}</dl></article>`).join('');
-  setTimeout(()=>{const n=el.querySelector('.now');if(n)el.scrollLeft=n.offsetLeft-16;},60);})();
+const CANDO_S=[
+ [['m','暫停中'],['o','照常'],['o','照常・多錄音'],['o','照常'],['o','照常'],['m','停凝血類'],['m','最晚 12/11'],['m','當天不化妝'],['m','前一週停酒'],['x','不出國']],
+ [['x','只散步'],['x','只淋浴'],['x','不唱不哼'],['x','停'],['x','不騎'],['m','先補蛋白質'],['x','不燙不染'],['m','只保濕'],['x','不喝酒'],['x','不搭']],
+ [['m','輕度有氧'],['x','只淋浴'],['m','閉嘴輕哼'],['x','不行'],['o','可以騎'],['m','開始養髮'],['m','只能剪'],['m','淡妝'],['m','咖啡可以'],['m','先問醫師']],
+ [['m','極輕量'],['m','溫水可以'],['m','小聲小母音'],['x','先不要'],['o','照常'],['o','繼續吃'],['o','回診後可以'],['o','恢復保養'],['m','少量'],['m','短程']],
+ [['o','慢慢恢復'],['o','照常'],['o','慢慢恢復'],['o','短場熟歌'],['o','照常'],['o','繼續吃'],['o','照常'],['m','醫美再等'],['o','照常'],['o','可以']]];
+(()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[0,Math.max(ni,0)];
+  const draw=()=>{el.innerHTML=`<thead><tr><th></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small></th>`).join('')}</tr></thead><tbody>`+
+    CANDO_ROWS.map((r,k)=>`<tr><th>${r}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}" data-cr="${k}" data-cc="${c}">${lb}</button></td>`;}).join('')}</tr>`).join('')+'</tbody>';
+    const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>`;};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;sel=[+b.dataset.cr,+b.dataset.cc];draw();});
+  draw();})();
 
 
 /* 照護守則（情境式）：點「現在的情況」看該怎麼做 */
