@@ -308,6 +308,17 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .shot.has{border-style:solid;border-color:var(--olive)}
 .shot.has span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px}
 .shot input{display:none}
+.shot .rm{position:absolute;top:4px;right:4px;min-width:28px;height:28px;border-radius:999px;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 13px var(--body);cursor:pointer;padding:0 8px}
+.shot .rm.sure{background:#b3412e}
+.shot .rp{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.pv{position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column}
+.pv .sc{flex:1;overflow:auto;display:flex;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pv img{margin:auto;max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-select:none}
+.pv button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;cursor:pointer;font:700 20px var(--body);width:44px;height:44px;display:grid;place-items:center}
+.pv .pvx{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+.pv .pvp{left:10px;top:50%;transform:translateY(-50%)}.pv .pvn{right:10px;top:50%;transform:translateY(-50%)}
+.pv .pvc{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-size:13px;pointer-events:none}
+.pv .pvh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px;pointer-events:none}
 .pain{display:flex;align-items:center;gap:10px}
 .pain input{flex:1}
 .pain b{font-size:20px;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right;color:var(--clay-ink)}
@@ -817,6 +828,39 @@ $('#log').addEventListener('click',e=>{
 });
 $('#log').addEventListener('change',e=>{if(e.target.id==='cmpA'){cmpA=+e.target.value;renderLog();}});
 
+/* ---------- 看照片：點照片放大，右上角 ✕ 才是拿掉 ---------- */
+function teethShot(r,a){const m=r.photos[a];return m?`<div class="shot has" data-shot="${a}" data-m="${m}"><span>${a}</span><label class="rp">換一張<input type="file" accept="image/*"></label></div>`
+  :`<label class="shot" data-shot="${a}"><input type="file" accept="image/*"><span>${a}</span></label>`;}
+function rmSure(b){if(b.classList.contains('sure'))return true;b.classList.add('sure');b.textContent='再點一次拿掉';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},2500);return false;}
+async function viewPhotos(ids,i){
+  const w=document.createElement('div');w.className='pv';
+  w.innerHTML=`<div class="sc"><img alt="照片"></div><button class="pvx" aria-label="關閉">✕</button><button class="pvp" aria-label="上一張">‹</button><button class="pvn" aria-label="下一張">›</button><div class="pvc"></div><div class="pvh">兩指張開放大，點兩下放大／縮回</div>`;
+  document.body.appendChild(w);const sc=w.querySelector('.sc'),img=w.querySelector('img');let s=1,base=0;
+  const reset=()=>{s=1;img.removeAttribute('style');};
+  const zoom=(ns,cx,cy)=>{ns=Math.min(5,Math.max(1,ns));if(!base)base=img.clientWidth;if(ns<=1.02){reset();return;}
+    const r=sc.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,k=ns/s;s=ns;
+    img.style.maxWidth='none';img.style.maxHeight='none';img.style.width=base*s+'px';
+    sc.scrollLeft=(sc.scrollLeft+x)*k-x;sc.scrollTop=(sc.scrollTop+y)*k-y;};
+  const show=async k=>{i=(k+ids.length)%ids.length;reset();base=0;img.src=await mediaURL(ids[i])||'';
+    w.querySelector('.pvc').textContent=ids.length>1?`${i+1} / ${ids.length}`:'';w.querySelectorAll('.pvp,.pvn').forEach(b=>b.hidden=ids.length<2);};
+  img.onload=()=>{base=img.clientWidth;};
+  const close=()=>{w.remove();document.removeEventListener('keydown',key);};
+  const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);};document.addEventListener('keydown',key);
+  w.querySelector('.pvx').onclick=close;w.querySelector('.pvp').onclick=()=>show(i-1);w.querySelector('.pvn').onclick=()=>show(i+1);
+  img.addEventListener('dblclick',e=>zoom(s>1?1:2.5,e.clientX,e.clientY));
+  let d0=0,s0=1,tx=0,ty=0,moved=false,last=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  sc.addEventListener('touchstart',e=>{moved=false;if(e.touches.length===2){d0=dist(e.touches);s0=s;}else{tx=e.touches[0].clientX;ty=e.touches[0].clientY;}},{passive:true});
+  sc.addEventListener('touchmove',e=>{moved=true;if(e.touches.length===2&&d0){e.preventDefault();const t=e.touches;zoom(s0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);}},{passive:false});
+  sc.addEventListener('touchend',e=>{if(e.touches.length)return;const t=e.changedTouches[0];
+    if(d0){d0=0;return;}
+    if(!moved){const now=Date.now();if(now-last<300){e.preventDefault();zoom(s>1?1:2.5,t.clientX,t.clientY);last=0;}else last=now;return;}
+    const dx=t.clientX-tx,dy=t.clientY-ty;if(s===1&&ids.length>1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))show(dx<0?i+1:i-1);});
+  show(i);}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rm],.rp'))return;
+  const sh=e.target.closest('.shot.has[data-m],.cmp .ph[data-m]');if(!sh)return;e.preventDefault();e.stopPropagation();
+  const grp=sh.closest('.shots,.cmp')||sh.parentElement;const all=[...grp.querySelectorAll('.shot.has[data-m],.ph[data-m]')];
+  viewPhotos(all.map(x=>x.dataset.m),Math.max(0,all.indexOf(sh)));},true);
+
 /* ---------- 對話框 ---------- */
 function dialog(html,bind){const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div class="box" role="dialog">${html}</div>`;document.body.appendChild(w);
   const close=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
@@ -825,8 +869,8 @@ function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"
 function recDialog(r,type){
   const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type==='daily'&&isNew){const ex=D.records.find(x=>x.type==='daily'&&x.date===r.date);if(ex)return recDialog(ex);}
-  const shots=r.type==='teeth'?ANGLES.map(a=>`<label class="shot${r.photos[a]?' has':''}" data-shot="${a}" ${r.photos[a]?`data-m="${r.photos[a]}"`:''}><input type="file" accept="image/*"><span>${a}</span></label>`).join('')
-    :`${(r.photos||[]).map((m,i)=>`<label class="shot has" data-m="${m}" data-pi="${i}"><span>點一下拿掉</span></label>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;
+  const shots=r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
+    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
       <label class="fld">今天吃了什麼<input id="f-food" value="${esc(r.food||'')}" placeholder="例如：安素 2 罐、滴雞精、濃湯"></label>
@@ -838,13 +882,13 @@ function recDialog(r,type){
     <div class="acts"><button data-x>取消</button><button class="pri" data-ok>存好</button></div>${isNew?'':'<button class="del" data-del>刪除這筆</button>'}`,
   (box,close)=>{
     const p=box.querySelector('#f-pain');if(p)p.oninput=()=>box.querySelector('#painv').textContent=p.value;
-    const redrawShots=()=>{const s=box.querySelectorAll('.shots');const html=r.type==='teeth'?ANGLES.map(a=>`<label class="shot${r.photos[a]?' has':''}" data-shot="${a}" ${r.photos[a]?`data-m="${r.photos[a]}"`:''}><input type="file" accept="image/*"><span>${a}</span></label>`).join(''):`${r.photos.map((m,i)=>`<label class="shot has" data-m="${m}" data-pi="${i}"><span>點一下拿掉</span></label>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;s.forEach(x=>x.innerHTML=html);paint(box);};
+    const redrawShots=()=>{const s=box.querySelectorAll('.shots');const html=r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join(''):`${r.photos.map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;s.forEach(x=>x.innerHTML=html);paint(box);};
     box.addEventListener('change',async e=>{
       if(e.target.type!=='file'||!e.target.files.length)return;const sh=e.target.closest('[data-shot]');
       if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files)r.photos.push(await addPhoto(f));}
       redrawShots();
     });
-    box.addEventListener('click',e=>{const pi=e.target.closest('[data-pi]');if(pi){e.preventDefault();r.photos.splice(+pi.dataset.pi,1);redrawShots();}});
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
     paint(box);
     box.querySelector('[data-ok]').onclick=()=>{
       const v=id=>{const el=box.querySelector(id);return el?el.value.trim():undefined};
@@ -1027,7 +1071,7 @@ const TOPICS=[
 D.consult=D.consult||{ans:{},done:{},photos:{}};
 const CS=D.consult;
 const consultEl=$('#consult');
-function shotsHTML(k){const ps=CS.photos[k]||[];return ps.map((m,i)=>`<label class="shot has" data-m="${m}" data-k="${k}" data-pi="${i}"><span>點一下拿掉</span></label>`).join('')+`<label class="shot" data-k="${k}" data-add><input type="file" accept="image/*" multiple>＋ 照片</label>`;}
+function shotsHTML(k){const ps=CS.photos[k]||[];return ps.map((m,i)=>`<div class="shot has" data-m="${m}" data-k="${k}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')+`<label class="shot" data-k="${k}" data-add><input type="file" accept="image/*" multiple>＋ 照片</label>`;}
 function renderConsult(){
   const opened=new Set([...consultEl.querySelectorAll('details[open]')].map(d=>d.dataset.k));
   consultEl.innerHTML=TOPICS.map(T=>{const n=T.qs.filter((_,i)=>CS.done[T.k+i]).length;
@@ -1044,8 +1088,7 @@ consultEl.addEventListener('change',async e=>{
   const d=e.target.dataset.done;if(d!==undefined){CS.done[d]=e.target.checked;save();renderConsult();return;}
   if(e.target.type==='file'){const k=e.target.closest('[data-k]').dataset.k;CS.photos[k]=CS.photos[k]||[];for(const f of e.target.files){CS.photos[k].push(await addPhoto(f));}save();renderConsult();toast('照片已存好');}
 });
-consultEl.addEventListener('click',e=>{const sh=e.target.closest('.shot.has');if(!sh)return;e.preventDefault();
-  if(sh.dataset.sure!=='1'){sh.dataset.sure='1';sh.querySelector('span').textContent='再點一次拿掉';setTimeout(()=>{if(sh.isConnected){sh.dataset.sure='';sh.querySelector('span').textContent='點一下拿掉';}},2500);return;}
+consultEl.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;const sh=b.closest('[data-pi]');
   CS.photos[sh.dataset.k].splice(+sh.dataset.pi,1);save();renderConsult();});
 renderConsult();
 
