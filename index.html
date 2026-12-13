@@ -368,6 +368,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .cdo thead th.now{color:var(--olive)}.cdo thead th.now small::after{content:'・現在';color:var(--olive);font-weight:700}
 .cdo tbody th{position:sticky;left:0;background:var(--surface);text-align:left;white-space:nowrap;padding:4px 10px;z-index:1;font-size:14px}
 .cdo thead th:first-child{position:sticky;left:0;z-index:2}
+.cdo .hall{position:sticky;left:0;z-index:2;width:30px;min-width:30px;padding:4px 2px;border-right:1px solid var(--line);text-align:center;vertical-align:middle}
+.cdo .hall span{writing-mode:vertical-rl;letter-spacing:.12em;font-size:12px;font-weight:700;white-space:nowrap}
+.cdo thead th.rn,.cdo tbody th.rn{position:sticky;left:30px;z-index:1;background:var(--surface)}
+.cdo th.rn small{display:block;font-size:10.5px;font-weight:400;color:var(--muted);line-height:1.1}
+.cdo tr.hfirst>*{border-top:2px solid var(--line)}
+.cdo tr.h1 .hall{background:#f3e3dc;color:#8a4a36}.cdo tr.h2 .hall{background:#efe2ea;color:#7a4566}.cdo tr.h3 .hall{background:#e2e8ee;color:#3f5a72}
 .cdo td.now{background:color-mix(in srgb,var(--olive) 10%,var(--surface))}
 .cdo td button{display:block;width:100%;min-height:40px;border:2px solid transparent;border-radius:8px;font:inherit;font-weight:700;font-size:13px;line-height:1.3;padding:4px;cursor:pointer}
 .cdo td button.sel{border-color:var(--ink)}
@@ -456,6 +462,17 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
     <div class="tablewrap cdo-wrap"><table class="cdo" id="cando"></table></div>
     <div class="card cdo-det" id="candoDet"></div>
     <div class="card" style="margin-top:10px">
+      <h3>回去唱歌、SV 時的守則</h3>
+      <ul style="margin:0;padding-left:1.1em">
+        <li><b>不要咬牙唱高音</b>：下巴、牙關用力會壓到剛癒合的骨頭和骨釘。高音上不去就降 Key</li>
+        <li><b>不要硬把嘴張大</b>：開口度是慢慢回來的，張不開就先用小母音唱</li>
+        <li><b>臉會麻，靠錄音聽</b>：感覺不到下巴、嘴唇在用力，唱完聽錄音比較準</li>
+        <li><b>痛、拉扯感、又腫起來，馬上停</b>，隔天再試</li>
+        <li><b>街演設備請人搬</b>：搬音箱會憋氣、用力，跟重訓一樣先避開</li>
+      </ul>
+      <p class="lede" style="margin:8px 0 0">回診時可以直接問醫師：「哪天可以開始哼歌？哪天可以正常唱歌、大聲唱？」問到的日期記在這裡。</p>
+    </div>
+    <div class="card" style="margin-top:10px">
       <h3>回去重訓、水療時的守則</h3>
       <ul style="margin:0;padding-left:1.1em">
         <li><b>不要咬牙</b>：出力時習慣咬緊牙關，會對剛癒合的骨頭和骨釘造成很大壓力。這點最重要</li>
@@ -476,17 +493,6 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
         <li><b>鎂、鈣、鐵、鋅</b>跟抗生素一起吃會互相影響吸收，至少隔 2 小時</li>
         <li>大手術後 2–4 個月常常會掉髮，這是暫時的，通常半年到一年會長回來</li>
       </ul>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <h3>回去唱歌、街演時的守則</h3>
-      <ul style="margin:0;padding-left:1.1em">
-        <li><b>不要咬牙唱高音</b>：下巴、牙關用力會壓到剛癒合的骨頭和骨釘。高音上不去就降 Key</li>
-        <li><b>不要硬把嘴張大</b>：開口度是慢慢回來的，張不開就先用小母音唱</li>
-        <li><b>臉會麻，靠錄音聽</b>：感覺不到下巴、嘴唇在用力，唱完聽錄音比較準</li>
-        <li><b>痛、拉扯感、又腫起來，馬上停</b>，隔天再試</li>
-        <li><b>街演設備請人搬</b>：搬音箱會憋氣、用力，跟重訓一樣先避開</li>
-      </ul>
-      <p class="lede" style="margin:8px 0 0">回診時可以直接問醫師：「哪天可以開始哼歌？哪天可以正常唱歌、大聲唱？」問到的日期記在這裡。</p>
     </div>
     <h2 class="inlh">每個階段帶多少<small>哥哥家每天一組：1 罐安素 + 1 瓶高蛋白 + 1 包滴雞精 + 1 杯濃湯。醫院前三天胃口小，醫院也會提供流質，帶這些當點心就夠。</small></h2>
     <div class="tablewrap"><table class="nutri"><colgroup><col style="width:24%"><col><col><col><col></colgroup>
@@ -1153,9 +1159,11 @@ const CANDO_S=[
  [['m','輕度有氧'],['x','只淋浴'],['m','閉嘴輕哼'],['x','不行'],['o','可以騎'],['m','開始養髮'],['m','只能剪'],['m','淡妝'],['m','咖啡可以'],['m','先問醫師']],
  [['m','極輕量'],['m','溫水可以'],['m','小聲小母音'],['x','先不要'],['o','照常'],['o','繼續吃'],['o','回診後可以'],['o','恢復保養'],['m','少量'],['m','短程']],
  [['o','慢慢恢復'],['o','照常'],['o','慢慢恢復'],['o','短場'],['o','照常'],['o','繼續吃'],['o','照常'],['m','醫美再等'],['o','照常'],['o','可以']]];
-(()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[0,Math.max(ni,0)];
-  const draw=()=>{el.innerHTML=`<thead><tr><th></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small></th>`).join('')}</tr></thead><tbody>`+
-    CANDO_ROWS.map((r,k)=>`<tr><th>${r}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}" data-cr="${k}" data-cc="${c}">${lb}</button></td>`;}).join('')}</tr>`).join('')+'</tbody>';
+(()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[CANDO_ROWS.indexOf('唱歌'),Math.max(ni,0)];
+  /* 照三殿排：媽祖殿 → 月老殿（維納斯再分健身房／保養廠／梳化間）→ 導遊 */
+  const HALLS=[['媽祖殿・Teresa','h1',[['','唱歌'],['','SV']]],['月老殿・維納斯','h2',[['健身房','重訓'],['健身房','水療'],['保養廠','營養品'],['保養廠','保養化妝'],['保養廠','酒、咖啡'],['梳化間','燙染髮']]],['導遊・生活','h3',[['','騎車'],['','搭飛機']]]];
+  const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small></th>`).join('')}</tr></thead><tbody>`+
+    HALLS.map(([hn,hc,rows])=>rows.map(([sub,r],j)=>{const k=CANDO_ROWS.indexOf(r);return `<tr class="${hc}${j===0?' hfirst':''}">${j===0?`<th class="hall" rowspan="${rows.length}"><span>${hn}</span></th>`:''}<th class="rn">${sub?`<small>${sub}</small>`:''}${r}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}" data-cr="${k}" data-cc="${c}">${lb}</button></td>`;}).join('')}</tr>`;}).join('')).join('')+'</tbody>';
     const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>`;};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;sel=[+b.dataset.cr,+b.dataset.cc];draw();});
   draw();})();
