@@ -316,6 +316,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .pv img{margin:auto;max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-select:none}
 .pv button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;cursor:pointer;font:700 20px var(--body);width:44px;height:44px;display:grid;place-items:center}
 .pv .pvx{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+.pv .pvs{width:auto;padding:0 18px;font-size:15px;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)}
 .pv .pvp{left:10px;top:50%;transform:translateY(-50%)}.pv .pvn{right:10px;top:50%;transform:translateY(-50%)}
 .pv .pvc{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-size:13px;pointer-events:none}
 .pv .pvh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px;pointer-events:none}
@@ -834,7 +835,7 @@ function teethShot(r,a){const m=r.photos[a];return m?`<div class="shot has" data
 function rmSure(b){if(b.classList.contains('sure'))return true;b.classList.add('sure');b.textContent='再點一次拿掉';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},2500);return false;}
 async function viewPhotos(ids,i){
   const w=document.createElement('div');w.className='pv';
-  w.innerHTML=`<div class="sc"><img alt="照片"></div><button class="pvx" aria-label="關閉">✕</button><button class="pvp" aria-label="上一張">‹</button><button class="pvn" aria-label="下一張">›</button><div class="pvc"></div><div class="pvh">兩指張開放大，點兩下放大／縮回</div>`;
+  w.innerHTML=`<div class="sc"><img alt="照片"></div><button class="pvx" aria-label="關閉">✕</button><button class="pvp" aria-label="上一張">‹</button><button class="pvn" aria-label="下一張">›</button><button class="pvs">轉傳／存到相簿</button><div class="pvc"></div><div class="pvh">兩指張開放大，點兩下放大／縮回</div>`;
   document.body.appendChild(w);const sc=w.querySelector('.sc'),img=w.querySelector('img');let s=1,base=0;
   const reset=()=>{s=1;img.removeAttribute('style');};
   const zoom=(ns,cx,cy)=>{ns=Math.min(5,Math.max(1,ns));if(!base)base=img.clientWidth;if(ns<=1.02){reset();return;}
@@ -847,6 +848,11 @@ async function viewPhotos(ids,i){
   const close=()=>{w.remove();document.removeEventListener('keydown',key);};
   const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);};document.addEventListener('keydown',key);
   w.querySelector('.pvx').onclick=close;w.querySelector('.pvp').onclick=()=>show(i-1);w.querySelector('.pvn').onclick=()=>show(i+1);
+  w.querySelector('.pvs').onclick=async()=>{try{const u=img.src;if(!u)return;const bl=await (await fetch(u)).blob();const ext=(bl.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+      const f=new File([bl],`正顎手冊-${i+1}.${ext}`,{type:bl.type||'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+    }catch(e){if(e.name!=='AbortError')toast('沒辦法轉傳，請長按照片存起來');}};
   img.addEventListener('dblclick',e=>zoom(s>1?1:2.5,e.clientX,e.clientY));
   let d0=0,s0=1,tx=0,ty=0,moved=false,last=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   sc.addEventListener('touchstart',e=>{moved=false;if(e.touches.length===2){d0=dist(e.touches);s0=s;}else{tx=e.touches[0].clientX;ty=e.touches[0].clientY;}},{passive:true});
