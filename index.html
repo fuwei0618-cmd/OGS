@@ -306,6 +306,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .shot{position:relative;aspect-ratio:3/4;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface) center/cover no-repeat;display:grid;place-items:center;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;text-align:center;padding:4px}
 .shot.has{border-style:solid;border-color:var(--olive)}
+.shot.vid{background-color:#3b3a36}
+.shot.vid .play,.thumbs .vt::after{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#fff;font-size:30px;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none}
+.thumbs .vt{position:relative;background-color:#3b3a36}.thumbs .vt::after{content:'▶';font-size:16px}
+.shot .vp{position:absolute;left:6px;right:6px;bottom:6px;font-size:11px;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 6px;text-align:center;pointer-events:none}
+.pv video{margin:auto;max-width:100%;max-height:100%;display:block;background:#000}
+.pv .pvmsg{margin:auto;color:#fff;font-size:15px;text-align:center;padding:24px;line-height:1.6}
 .shot.has span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px}
 .shot input{display:none}
 .shot .rm{position:absolute;top:4px;right:4px;min-width:28px;height:28px;border-radius:999px;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 13px var(--body);cursor:pointer;padding:0 8px}
@@ -794,7 +800,55 @@ async function uploadPending(){
   for(const id of up.slice()){try{const b=await IDB.get(id);if(b)await OriginaSync.api.putBlob(`${OriginaSync.folder()}/media/${id}.jpg`,b);up=up.filter(x=>x!==id);store.set('ogs.pending',up);}catch(e){break}}
   uploading=false;
 }
-setTimeout(uploadPending,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')uploadPending();});
+/* ---------- 影片：存在這台裝置，背景分段上傳到 OneDrive（正顎資料夾/media），上傳完其他裝置直接從 OneDrive 播 ---------- */
+const vprog={};
+const vext=f=>{const m=(f.name||'').match(/\.([a-z0-9]{2,4})$/i);return (m?m[1]:(f.type.split('/')[1]||'mp4')).toLowerCase().replace('quicktime','mov');};
+function videoPoster(file){return new Promise(res=>{const v=document.createElement('video');const u=URL.createObjectURL(file);let done=false;
+  const fin=x=>{if(done)return;done=true;URL.revokeObjectURL(u);res(x);};setTimeout(()=>fin(null),6000);
+  v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2);}catch(e){fin(null);}};
+  v.onseeked=()=>{try{const k=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>fin(b?{b,dur:v.duration}:null),'image/jpeg',.8);}catch(e){fin(null);}};
+  v.onerror=()=>fin(null);});}
+async function addVideo(file){const id=uid(),ext=vext(file);await IDB.put(id,file);
+  let poster='',dur=0;const pv=await videoPoster(file);if(pv){poster=uid();dur=pv.dur||0;await IDB.put(poster,pv.b);const up=store.get('ogs.pending',[]);up.push(poster);store.set('ogs.pending',up);uploadPending();}
+  const q=store.get('ogs.pendingV',[]);q.push({id,ext});store.set('ogs.pendingV',q);uploadVideos();
+  return {id,ext,poster,size:file.size,dur:Math.round(dur)};}
+const vStatus=id=>store.get('ogs.pendingV',[]).some(x=>x.id===id)?(vprog[id]!=null?`上傳中 ${vprog[id]}%`:'等待上傳'):'';
+function showVProg(id){document.querySelectorAll(`[data-vid="${id}"] .vp`).forEach(el=>{const t=vStatus(id);el.textContent=t;el.hidden=!t;});}
+let vUploading=false;
+async function uploadVideos(){
+  if(vUploading||!window.OriginaSync)return;let q=store.get('ogs.pendingV',[]);if(!q.length)return;
+  let tok;try{tok=await OriginaSync.getToken();}catch(e){return}if(!tok)return;
+  vUploading=true;
+  for(const it of q.slice()){try{
+    const b=await IDB.get(it.id);if(!b){q=q.filter(x=>x.id!==it.id);store.set('ogs.pendingV',q);continue;}
+    const path=`${OriginaSync.folder()}/media/${it.id}.${it.ext}`.split('/').map(encodeURIComponent).join('/');
+    const s=await fetch(`https://graph.microsoft.com/v1.0/me/drive/special/approot:/${path}:/createUploadSession`,{method:'POST',headers:{Authorization:'Bearer '+(await OriginaSync.getToken()),'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}})});
+    if(!s.ok)throw 0;const {uploadUrl}=await s.json(),CH=320*1024*16;
+    for(let o=0;o<b.size;o+=CH){const end=Math.min(o+CH,b.size);
+      const r=await fetch(uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${o}-${end-1}/${b.size}`},body:b.slice(o,end)});
+      if(!r.ok&&r.status!==202)throw 0;vprog[it.id]=Math.round(end/b.size*100);showVProg(it.id);}
+    q=q.filter(x=>x.id!==it.id);store.set('ogs.pendingV',q);delete vprog[it.id];showVProg(it.id);
+    if(b.size>30*1024*1024){await IDB.del(it.id).catch(()=>{});}
+    toast('影片上傳到 OneDrive 了');
+  }catch(e){delete vprog[it.id];showVProg(it.id);break;}}
+  vUploading=false;
+}
+async function videoSrc(v){
+  const b=await IDB.get(v.id).catch(()=>null);if(b)return URL.createObjectURL(b);
+  if(!window.OriginaSync)return '';const tok=await OriginaSync.getToken().catch(()=>null);if(!tok)return 'login';
+  const path=`${OriginaSync.folder()}/media/${v.id}.${v.ext}`.split('/').map(encodeURIComponent).join('/');
+  const r=await fetch(`https://graph.microsoft.com/v1.0/me/drive/special/approot:/${path}?select=id,@microsoft.graph.downloadUrl`,{headers:{Authorization:'Bearer '+tok}}).catch(()=>null);
+  if(!r||!r.ok)return '';const j=await r.json();return j['@microsoft.graph.downloadUrl']||'';}
+async function viewVideo(v){
+  const w=document.createElement('div');w.className='pv';w.innerHTML=`<div class="sc"><div class="pvmsg">影片載入中⋯⋯</div></div><button class="pvx" aria-label="關閉">✕</button>`;document.body.appendChild(w);
+  const close=()=>{const vd=w.querySelector('video');if(vd){vd.pause();if(vd.src.startsWith('blob:'))URL.revokeObjectURL(vd.src);}w.remove();};w.querySelector('.pvx').onclick=close;
+  const src=await videoSrc(v);const sc=w.querySelector('.sc');
+  if(!src||src==='login'){sc.innerHTML=`<div class="pvmsg">${src==='login'?'請先按右下角的雲朵登入 OneDrive，才能看這支影片。':'找不到這支影片。<br>如果是在另一台手機或平板拍的，等那台上傳完再看。'}</div>`;return;}
+  sc.innerHTML=`<video controls playsinline autoplay src="${src}"></video>`;}
+const vTile=(v,i)=>`<div class="shot has vid" data-m="${v.poster||''}" data-vid="${v.id}" data-vi="${i}"><i class="play">▶</i><small class="vp"${vStatus(v.id)?'':' hidden'}>${vStatus(v.id)}</small><button type="button" class="rm" data-rm aria-label="拿掉這支影片">✕</button></div>`;
+setTimeout(uploadPending,4000);setTimeout(uploadVideos,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){uploadPending();uploadVideos();}});
 function paint(root){(root||document).querySelectorAll('[data-m]').forEach(async el=>{const u=await mediaURL(el.dataset.m);if(u)el.style.backgroundImage=`url("${u}")`;});}
 
 /* ---------- 首頁 ---------- */
@@ -820,7 +874,7 @@ function renderLog(){
   $('#reclist').innerHTML=L.length?L.map(r=>{
     const ph=r.type==='teeth'?ANGLES.map(a=>r.photos&&r.photos[a]).filter(Boolean):(r.photos||[]);
     const meta=r.type==='daily'?[r.pain!=null&&r.pain!==''?`疼痛 ${r.pain}/10`:'',r.weight?`體重 ${r.weight} kg`:'',r.food?`吃：${r.food}`:''].filter(Boolean).join('・'):'';
-    return `<button class="rcard" data-rec="${r.id}"><div class="h"><b><span class="tag ${r.type}">${TYPES[r.type]}</span>${esc(r.title||'')}</b><small>${fmtS(r.date)}・${dayTag(r.date)}</small></div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${r.text?`<div class="meta">${esc(r.text)}</div>`:''}${ph.length?`<div class="thumbs${ph.length<4?' few':''}">${ph.map(m=>`<div data-m="${m}"></div>`).join('')}</div>`:''}</button>`;}).join('')
+    return `<button class="rcard" data-rec="${r.id}"><div class="h"><b><span class="tag ${r.type}">${TYPES[r.type]}</span>${esc(r.title||'')}</b><small>${fmtS(r.date)}・${dayTag(r.date)}</small></div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${r.text?`<div class="meta">${esc(r.text)}</div>`:''}${(ph.length+(r.videos||[]).length)?`<div class="thumbs${ph.length+(r.videos||[]).length<4?' few':''}">${ph.map(m=>`<div data-m="${m}"></div>`).join('')}${(r.videos||[]).map(v=>`<div class="vt" data-m="${v.poster||''}"></div>`).join('')}</div>`:''}</button>`;}).join('')
     :`<div class="empty">${logF==='teeth'||logF==='all'?'還沒有紀錄。先按右下角的「＋」拍第一組齒列照，當作起點。':'還沒有這種紀錄。'}</div>`;
   paint($('#log'));
 }
@@ -875,20 +929,23 @@ async function viewPhotos(ids,i){
     const dx=t.clientX-tx,dy=t.clientY-ty;if(s===1&&ids.length>1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))show(dx<0?i+1:i-1);});
   show(i);}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rm],.rp'))return;
+  const vt=e.target.closest('[data-vid]');if(vt){e.preventDefault();e.stopPropagation();const r=(window.__recEdit&&__recEdit.videos)?__recEdit:D.records.find(x=>(x.videos||[]).some(v=>v.id===vt.dataset.vid));const v=r&&(r.videos||[]).find(v=>v.id===vt.dataset.vid);if(v)viewVideo(v);return;}
   const sh=e.target.closest('.shot.has[data-m],.cmp .ph[data-m]');if(!sh)return;e.preventDefault();e.stopPropagation();
   const grp=sh.closest('.shots,.cmp')||sh.parentElement;const all=[...grp.querySelectorAll('.shot.has[data-m],.ph[data-m]')];
   viewPhotos(all.map(x=>x.dataset.m),Math.max(0,all.indexOf(sh)));},true);
 
 /* ---------- 對話框 ---------- */
 function dialog(html,bind){const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div class="box" role="dialog">${html}</div>`;document.body.appendChild(w);
-  const close=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
+  const close=()=>{w.remove();window.__recEdit=null;};w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
 function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"><button data-t="teeth"><b>齒列照</b><span>六個固定角度</span></button><button data-t="daily"><b>每日紀錄</b><span>疼痛、腫脹、飲食</span></button><button data-t="note"><b>筆記</b><span>回診、想法、照片</span></button><button data-t="item"><b>物品</b><span>在用或要買的東西</span></button></div><div class="acts"><button data-x>取消</button></div>`,
   (box,close)=>box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{close();const t=b.dataset.t;t==='item'?itemDialog(null):recDialog(null,t);}));}
 function recDialog(r,type){
   const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type==='daily'&&isNew){const ex=D.records.find(x=>x.type==='daily'&&x.date===r.date);if(ex)return recDialog(ex);}
-  const shots=r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
-    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;
+  if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
+  const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
+    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label><label class="shot" data-addv><input type="file" accept="video/*">＋ 影片</label>`;
+  const shots=shotsH();
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
       <label class="fld">今天吃了什麼<input id="f-food" value="${esc(r.food||'')}" placeholder="例如：安素 2 罐、滴雞精、濃湯"></label>
@@ -900,13 +957,14 @@ function recDialog(r,type){
     <div class="acts"><button data-x>取消</button><button class="pri" data-ok>存好</button></div>${isNew?'':'<button class="del" data-del>刪除這筆</button>'}`,
   (box,close)=>{
     const p=box.querySelector('#f-pain');if(p)p.oninput=()=>box.querySelector('#painv').textContent=p.value;
-    const redrawShots=()=>{const s=box.querySelectorAll('.shots');const html=r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join(''):`${r.photos.map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label>`;s.forEach(x=>x.innerHTML=html);paint(box);};
+    const redrawShots=()=>{const html=shotsH();box.querySelectorAll('.shots').forEach(x=>x.innerHTML=html);paint(box);};
     box.addEventListener('change',async e=>{
       if(e.target.type!=='file'||!e.target.files.length)return;const sh=e.target.closest('[data-shot]');
-      if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files)r.photos.push(await addPhoto(f));}
+      if(e.target.closest('[data-addv]')){const f=e.target.files[0];const mb=Math.round(f.size/1048576);toast(mb>300?`影片 ${mb} MB，比較大，上傳會花一些時間`:'影片處理中⋯⋯');try{r.videos.push(await addVideo(f));}catch(err){toast('這支影片存不進來，可能太大了，先剪短一點再試');}}
+      else if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files)r.photos.push(await addPhoto(f));}
       redrawShots();
     });
-    box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;const vt=b.closest('[data-vid]');if(vt)r.videos.splice(+vt.dataset.vi,1);else r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
     paint(box);
     box.querySelector('[data-ok]').onclick=()=>{
       const v=id=>{const el=box.querySelector(id);return el?el.value.trim():undefined};
