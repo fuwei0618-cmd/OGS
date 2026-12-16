@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>今日哥哥家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fbe9dc;--surface:#fff6ef;--ink:#3a3a31;--muted:#7b7266;--line:#ecd3c0;--olive:#6b6e5a;--clay:#b8735a;--ok:#dde7d2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+header a{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font:800 26px "Noto Serif TC",serif;margin:0}
+.bar{margin:14px 0 6px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--olive);transition:width .3s}
+.note{font-size:13.5px;color:var(--muted);margin:4px 0 12px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+section.done{opacity:.6}
+.sh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sh .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+section.done .sh .n{background:#8aa173}
+.sh b{font:700 17px "Noto Serif TC",serif;flex:1}.sh small{color:var(--muted);font-size:13px;white-space:nowrap}
+label.it{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+label.it:last-child{border-bottom:0}
+label.it input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--olive)}
+label.it span{flex:1}label.it em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+label.it.on span{color:var(--muted);text-decoration:line-through}
+.warn{background:#f2dcd4;color:#93402f;font-size:13.5px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.add{display:flex;gap:8px;padding:10px 14px}
+.add input{flex:1;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.add button,.reset{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--olive);color:#fff;padding:8px 14px;cursor:pointer}
+.x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px}
+.reset{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>今日哥哥家</h1><a href="../">← 正顎手冊</a></header>
+<div class="bar"><div class="prog"><i id="pg"></i></div><span id="pt"></span></div>
+<p class="note">12/16 最後確認。一次做一區，做完打勾。只要做到「術後兩週用得到、乾淨又安全」就好。腰會痛，彎腰改用蹲的，重的請別人搬。</p>
+<div id="list"></div>
+<button class="reset" id="reset">全部重來</button>
+</div>
+<script>
+const STEPS=[
+ ['檢查水電','5 分鐘',[
+  ['熱水','可能沒熱水 → 傳訊息問哥哥熱水器電源、瓦斯開關',1],
+  ['馬桶沖水正常','',1],['洗手台、水槽排水順','',1],['冰箱是冷的','',1],['床邊有插座','',1],['套好垃圾袋','']]],
+ ['問哥哥熱水','',[['傳訊息問熱水器怎麼開','第 1 週擦澡、躺著洗頭用熱水壺的溫水就夠；第 2 週要淋浴前最好修好']]],
+ ['打掃廁所','20 分鐘',[
+  ['刷馬桶、洗手台','菜瓜布專門刷廁所'],['刷地板，擦乾',''],['地板會不會滑','會滑就記到最下面「要買的」：止滑墊'],
+  ['洗手台旁清出一塊地方','放漱口水、沖洗瓶、洗臉盆'],['衛生紙、洗手乳夠不夠','不夠就記到「要買的」']]],
+ ['整理廚房（只整理會用到的）','20 分鐘',[
+  ['冰箱清出一層，擦乾淨','放開過的營養品、濃湯'],['冷凍庫留位置','冰袋、冰敷頭套'],
+  ['流理台清出一塊檯面','放杯子、湯匙、濾網、針筒'],['水槽洗乾淨','術後在這裡洗針筒、杯子'],
+  ['洗碗精、乾淨海綿或小刷子、抹布','洗針筒不要用刷廁所的菜瓜布'],['瀝水架或一條乾淨毛巾','晾乾針筒用']]],
+ ['床邊和走道','15 分鐘',[
+  ['床到廁所的路清空','晚上看得到路，有小夜燈更好'],['矮桌放床邊','熱水壺放這上面，不放床上或床頭邊緣'],
+  ['熱水壺電線不橫過走道','設 45 度保溫'],['三角靠枕放床上',''],['床邊垃圾桶','有蓋的更好，口水巾、紗布會很多'],
+  ['鏡子','放在坐著看得到的地方'],['防滑拖鞋','放床邊']]],
+ ['物品清點','',[
+  ['安素','整箱'],['高蛋白飲','12–14 瓶'],['滴雞精','14–20 包'],['明治濃湯','5–8 包'],
+  ['不含酒精漱口水（大瓶）','1 瓶'],['沖洗瓶','1 個'],['濕紙巾','2 包'],['拋棄式看護墊','1 包'],
+  ['免洗內褲','14 件'],['前開式睡衣','再 1–2 套'],['口水巾、小方巾','再 4 條'],['枕頭用毛巾','再 2 條'],
+  ['乾洗髮噴霧','1 瓶'],['面紙','1 串'],['生理食鹽水小支','再補一些'],['筆電＋充電器','插座夠不夠、要不要延長線'],['熱水壺','試煮一次']]],
+ ['拍照記錄','5 分鐘',[
+  ['飲食區拍一張',''],['清潔區拍一張',''],['床邊拍一張',''],['放進手冊「紀錄 → 筆記」','標題：12/16 哥哥家最後確認']]],
+];
+const KEY='ogs.today1216';
+const st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+if(!st.init){STEPS.forEach((s,i)=>s[2].forEach((it,j)=>{if(it[2])st[i+'-'+j]=1;}));st.init=1;st.buy=st.buy||[];}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){
+  let tot=0,dn=0;
+  const html=STEPS.map(([t,time,items],i)=>{const d=items.filter((x,j)=>st[i+'-'+j]).length;tot+=items.length;dn+=d;
+    return `<section class="${d===items.length?'done':''}"><div class="sh"><span class="n">${d===items.length?'✓':i+1}</span><b>${t}</b><small>${time?time+'・':''}${d}/${items.length}</small></div>`+
+    (i===0?'<div class="warn">熱水可能沒有 → 已經放到第 2 步「問哥哥熱水」</div>':'')+
+    items.map(([n,e],j)=>`<label class="it${st[i+'-'+j]?' on':''}"><input type="checkbox" data-k="${i}-${j}" ${st[i+'-'+j]?'checked':''}><span>${n}${e?`<em>${e}</em>`:''}</span></label>`).join('')+`</section>`;}).join('');
+  const buy=st.buy||[];tot+=buy.length;dn+=buy.filter(b=>b.d).length;
+  const bh=`<section><div class="sh"><span class="n">＋</span><b>要買的</b><small>${buy.filter(b=>b.d).length}/${buy.length}</small></div>`+
+    buy.map((b,k)=>`<label class="it${b.d?' on':''}"><input type="checkbox" data-b="${k}" ${b.d?'checked':''}><span>${esc(b.t)}</span><button class="x" data-bx="${k}" aria-label="刪掉">✕</button></label>`).join('')+
+    `<div class="add"><input id="bt" placeholder="例如：止滑墊、衛生紙、海綿"><button id="ba">加入</button></div></section>`;
+  document.getElementById('list').innerHTML=html+bh;
+  document.getElementById('pg').style.width=(tot?dn/tot*100:0)+'%';document.getElementById('pt').textContent=`${dn} / ${tot}`;
+}
+document.addEventListener('change',e=>{const k=e.target.dataset.k,b=e.target.dataset.b;if(k){st[k]=e.target.checked?1:0;}else if(b!=null){st.buy[+b].d=e.target.checked;}else return;save();draw();});
+document.addEventListener('click',e=>{
+  if(e.target.id==='ba'){const i=document.getElementById('bt');const t=i.value.trim();if(!t)return;st.buy.push({t,d:false});save();draw();document.getElementById('bt').focus();}
+  const x=e.target.closest('[data-bx]');if(x){e.preventDefault();st.buy.splice(+x.dataset.bx,1);save();draw();}
+  if(e.target.id==='reset'&&confirm('確定全部重來？')){localStorage.removeItem(KEY);location.reload();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bt')document.getElementById('ba').click();});
+draw();
+</script>
+</body>
+</html>
