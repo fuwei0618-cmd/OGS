@@ -161,7 +161,14 @@ section.tab{padding-top:8px}
 .fgo i::after{content:' ›'}
 .fhd{display:flex;align-items:baseline;justify-content:space-between}.fhd h2{margin:0}
 .fback{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px;align-items:start}
+.fgrid{margin-top:8px}
+.ftabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.ftabs button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 6px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink)}
+.ftabs button b{font:700 15px var(--display)}.ftabs button span{font-size:11.5px;color:var(--muted)}
+.ftabs button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fff}.ftabs button[aria-pressed=true] span{color:rgba(255,255,255,.85)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;align-items:start}
+.fcol.inv{grid-column:1/-1}.fcol.inv .fl{columns:3 220px;column-gap:0}.fcol.inv .fit{break-inside:avoid}
+.fit em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
 .fcol{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fcol.done{opacity:.6}
 .fch{display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--olive) 10%,var(--surface))}
@@ -1302,20 +1309,36 @@ function show(t){
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.tab)});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();show(g.dataset.go);}});
 /* ---------- 最後確認：醫院・家裡・哥哥家（存在 D，會同步） ---------- */
-const FINAL=[
- ['hosp','① 醫院','明早第一趟',['健保卡、身分證、信用卡','住院包（購物車「照地點」→ 醫院）','手機、長充電線、行動電源','冰袋、冰敷頭套從冷凍庫拿出來','穿一套前開式的衣服去','不化妝、不戴隱形眼鏡、指甲油卸乾淨','照醫院說的時間開始禁食','辦好住院手續、拿到床號','床號傳給看護仲介','家族群組發訊息','延長線']],
- ['home','② 家裡','回家一趟',['MOMdelete','整理房間、衣櫥','按摩椅歸位','收陽台衣服','貓咪','收垃圾']],
- ['eric','③ 哥哥家','收尾',['筆電','矮桌','加熱眼罩','枕頭巾','垃圾袋','被套']]];
+const FTABS=[['hosp','① 醫院','明早第一趟'],['home','② 家裡','回家一趟'],['eric','③ 哥哥家','收尾']];
+const FGROUPS={
+ hosp:[['出門前',['健保卡、身分證、信用卡','手機、長充電線、行動電源','延長線','冰袋、冰敷頭套從冷凍庫拿出來','穿輕羽絨（前開）去','不化妝、不戴隱形眼鏡、指甲油卸乾淨','照醫院說的時間開始禁食']],
+       ['到醫院',['辦好住院手續、拿到床號','床號傳給看護仲介','家族群組發訊息']],['inv:住院包','住院包清點']],
+ home:[['家裡',['MOMdelete','整理房間、衣櫥','按摩椅歸位','收陽台衣服','貓咪','收垃圾']]],
+ eric:[['收尾',['筆電','矮桌','加熱眼罩','枕頭巾','垃圾袋','被套','多一套睡衣']],
+       ['床邊和走道',['問哥哥熱水器怎麼開','床到廁所的路清空、晚上看得到路','熱水壺放矮桌上、設 45 度','電線不橫過走道','三角靠枕放床上','床邊垃圾桶','鏡子放坐著看得到的地方','防滑拖鞋放床邊','冰箱清出一層、冷凍庫留位置','流理台清出一塊放杯子、針筒']],
+       ['inv:哥哥家','物品清點'],['carry','12/20 出院時從醫院帶過去']]};
+let ftab=store.get('ogs.ftab','hosp');
 /* 舊版用位置當編號，換成用名稱，項目搬動時勾選不會跑掉 */
 const FINAL_V1={hosp:['健保卡、身分證、信用卡','住院包（購物車「照地點」→ 醫院）','手機、長充電線、行動電源','冰袋、冰敷頭套從冷凍庫拿出來','穿一套前開式的衣服去','不化妝、不戴隱形眼鏡、指甲油卸乾淨','照醫院說的時間開始禁食','辦好住院手續、拿到床號','床號傳給看護仲介','家族群組發訊息'],home:['MOMdelete','整理房間、衣櫥','按摩椅歸位','收陽台衣服','貓咪','收垃圾'],eric:['筆電','延長線','矮桌','加熱眼罩','枕頭巾','垃圾袋','被套']};
 function finalFix(){const F=D.final;if(!F||F.v===2)return;const c={};Object.keys(F.c||{}).forEach(id=>{const m=id.match(/^(hosp|home|eric)(\d+)$/);if(m&&FINAL_V1[m[1]][+m[2]]){const t=FINAL_V1[m[1]][+m[2]];const k=t==='延長線'?'hosp':m[1];c[k+':'+t]=1;}else c[id]=1;});F.c=c;F.v=2;save();}
-function finalList(k){finalFix();const F=D.final||{};const base=(FINAL.find(x=>x[0]===k)||[])[3]||[];return base.map(t=>({id:k+':'+t,t})).concat((F.add&&F.add[k]||[]).map(a=>({id:a.id,t:a.t,mine:1})));}
-function finalProg(){const el=$('#fgop');if(!el)return;const F=D.final||{c:{}};let a=0,d=0;FINAL.forEach(([k])=>finalList(k).forEach(x=>{a++;if((F.c||{})[x.id])d++;}));el.textContent=`${d}/${a}`;$('#fgo').hidden=todayStr()>'2026-12-20';}
+const bagV=(it,b)=>{const v=(it.bq||{})[b];return v&&v!=='醫院有附'?v:'';};
+function finalGroups(k){finalFix();const F=D.final||{};const goods=D.items.filter(it=>!isTask(it));
+  return FGROUPS[k].map(([g,t],gi)=>{
+    if(g==='inv:住院包')return {t:'住院包清點',inv:1,L:goods.filter(it=>bagV(it,'住院包')).map(it=>({id:`p:${k}:${it.id}`,t:it.name,q:bagV(it,'住院包')}))};
+    if(g==='inv:哥哥家')return {t,inv:1,L:goods.filter(it=>{const v=bagV(it,'哥哥家');return v&&v.replace(CARRY,'').replace(/^＋/,'').trim();}).map(it=>({id:`p:${k}:${it.id}`,t:it.name,q:bagV(it,'哥哥家').replace(CARRY,'').replace(/^＋/,'').trim()}))};
+    if(g==='carry')return {t,inv:1,L:goods.filter(it=>bagV(it,'哥哥家').startsWith(CARRY)).map(it=>({id:`c:${k}:${it.id}`,t:it.name,q:bagV(it,'住院包')}))};
+    return {t:g,L:t.map(x=>({id:k+':'+x,t:x})).concat(gi===0?(F.add&&F.add[k]||[]).map(a=>({id:a.id,t:a.t,mine:1})):[]),add:gi===0};});}
+function finalList(k){return finalGroups(k).flatMap(g=>g.L);}
+function finalProg(){const el=$('#fgop');if(!el)return;const F=D.final||{c:{}};let a=0,d=0;FTABS.forEach(([k])=>finalList(k).forEach(x=>{a++;if((F.c||{})[x.id])d++;}));el.textContent=`${d}/${a}`;$('#fgo').hidden=todayStr()>'2026-12-20';}
 function renderFinal(){const F=D.final||(D.final={c:{},add:{},v:2});F.c=F.c||{};F.add=F.add||{};
-  $('#fgrid').innerHTML=FINAL.map(([k,t,sub])=>{const L=finalList(k),dn=L.filter(x=>F.c[x.id]).length;
-    return `<div class="fcol${dn===L.length?' done':''}"><div class="fch"><b>${t}</b><span>${sub}</span><small>${dn}/${L.length}</small></div>`+
-      L.map(x=>`<label class="fit${F.c[x.id]?' on':''}"><input type="checkbox" data-fc="${x.id}" ${F.c[x.id]?'checked':''}><span>${esc(x.t)}</span>${x.mine?`<button class="fx" data-fx="${k}|${x.id}" aria-label="刪掉">✕</button>`:''}</label>`).join('')+
-      `<form class="fadd" data-fa="${k}"><input placeholder="＋ 加一項" aria-label="加一項"></form></div>`;}).join('');}
+  if(!FTABS.some(x=>x[0]===ftab))ftab='hosp';
+  const tabsH=`<div class="ftabs">${FTABS.map(([k,t,sub])=>{const L=finalList(k),dn=L.filter(x=>F.c[x.id]).length;return `<button data-ft="${k}" aria-pressed="${k===ftab}"><b>${t}</b><span>${sub}・${dn}/${L.length}</span></button>`;}).join('')}</div>`;
+  const G=finalGroups(ftab);
+  $('#fgrid').innerHTML=tabsH+`<div class="fcols">`+G.map(g=>{const dn=g.L.filter(x=>F.c[x.id]).length;
+    return `<div class="fcol${g.inv?' inv':''}${g.L.length&&dn===g.L.length?' done':''}"><div class="fch"><b>${g.t}</b><small>${dn}/${g.L.length}</small></div><div class="fl">`+
+      (g.L.length?g.L.map(x=>`<label class="fit${F.c[x.id]?' on':''}"><input type="checkbox" data-fc="${x.id}" ${F.c[x.id]?'checked':''}><span>${esc(x.t)}</span>${x.q?`<em>${esc(x.q)}</em>`:''}${x.mine?`<button class="fx" data-fx="${ftab}|${x.id}" aria-label="刪掉">✕</button>`:''}</label>`).join(''):'<div class="fit"><span>購物車裡沒有這一類的東西</span></div>')+
+      `</div>${g.add?`<form class="fadd" data-fa="${ftab}"><input placeholder="＋ 加一項" aria-label="加一項"></form>`:''}</div>`;}).join('')+`</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;ftab=b.dataset.ft;store.set('ogs.ftab',ftab);renderFinal();});
 document.addEventListener('change',e=>{const id=e.target.dataset.fc;if(!id)return;const F=D.final||(D.final={c:{},add:{}});F.c=F.c||{};if(e.target.checked)F.c[id]=1;else delete F.c[id];save();renderFinal();});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-fa]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const F=D.final||(D.final={c:{},add:{}});F.add=F.add||{};(F.add[f.dataset.fa]=F.add[f.dataset.fa]||[]).push({id:'u'+uid(),t:v});save();renderFinal();const n=document.querySelector(`[data-fa="${f.dataset.fa}"] input`);if(n)n.focus();});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(!x)return;e.preventDefault();const [k,id]=x.dataset.fx.split('|');const F=D.final;F.add[k]=(F.add[k]||[]).filter(a=>a.id!==id);delete F.c[id];save();renderFinal();});
