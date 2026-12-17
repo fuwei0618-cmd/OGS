@@ -118,6 +118,7 @@ body.wide .wrap{max-width:min(1240px,100%)}
 .gs .gw{border-top:1px dashed var(--line);padding-top:6px;margin-top:8px;font-size:13px}.gs .gw b{display:inline-block;background:#d6e6ef;color:#2f5d75;border-radius:999px;padding:0 7px;font-size:11px;margin-right:6px}
 
 /* iPhone：輸入框字小於 16px 會自動放大畫面，放大後畫面會偏一邊、打字會跳 */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block;text-align:left}
 input,select,textarea{font-size:16px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -328,7 +329,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .fld{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .fld input,.fld select,.fld textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
 .fld textarea{min-height:70px;resize:vertical}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.row2>*{min-width:0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--surface)}
@@ -999,7 +1000,7 @@ function recDialog(r,type){
   if(r.type==='daily'&&isNew){const ex=D.records.find(x=>x.type==='daily'&&x.date===r.date);if(ex)return recDialog(ex);}
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
-    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*" multiple>＋ 照片<br>（拍照或相簿）</label><label class="shot" data-addv><input type="file" accept="video/*">＋ 影片</label>`;
+    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>＋ 照片／影片<br>（拍照或相簿）</label>`;
   const shots=shotsH();
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
@@ -1015,8 +1016,8 @@ function recDialog(r,type){
     const redrawShots=()=>{const html=shotsH();box.querySelectorAll('.shots').forEach(x=>x.innerHTML=html);paint(box);};
     box.addEventListener('change',async e=>{
       if(e.target.type!=='file'||!e.target.files.length)return;const sh=e.target.closest('[data-shot]');
-      if(e.target.closest('[data-addv]')){const f=e.target.files[0];const mb=Math.round(f.size/1048576);toast(mb>300?`影片 ${mb} MB，比較大，上傳會花一些時間`:'影片處理中⋯⋯');try{r.videos.push(await addVideo(f));}catch(err){toast('這支影片存不進來，可能太大了，先剪短一點再試');}}
-      else if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files)r.photos.push(await addPhoto(f));}
+      const addV=async f=>{const mb=Math.round(f.size/1048576);toast(mb>300?`影片 ${mb} MB，比較大，上傳會花一些時間`:'影片處理中⋯⋯');try{r.videos.push(await addVideo(f));}catch(err){toast('這支影片存不進來，可能太大了，先剪短一點再試');}};
+      if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files){if((f.type||'').startsWith('video/'))await addV(f);else r.photos.push(await addPhoto(f));}}
       redrawShots();
     });
     box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;const vt=b.closest('[data-vid]');if(vt)r.videos.splice(+vt.dataset.vi,1);else r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
