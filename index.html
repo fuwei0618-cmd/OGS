@@ -116,6 +116,9 @@ body.wide .wrap{max-width:min(1240px,100%)}
 .ir p{margin:4px 0 0;font-size:13px}
 .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .gs .gw{border-top:1px dashed var(--line);padding-top:6px;margin-top:8px;font-size:13px}.gs .gw b{display:inline-block;background:#d6e6ef;color:#2f5d75;border-radius:999px;padding:0 7px;font-size:11px;margin-right:6px}
+
+/* iPhone：輸入框字小於 16px 會自動放大畫面，放大後畫面會偏一邊、打字會跳 */
+input,select,textarea{font-size:16px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -320,7 +323,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .item.dn .nm b{color:var(--muted)}
 /* 對話框 */
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(30,28,24,.45);display:grid;align-items:end;justify-items:center}
-.dlg .box{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.dlg .box{width:100%;max-width:640px;max-height:92vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;min-width:0;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .dlg h3{font-family:var(--display);font-size:19px;margin:0 0 12px}
 .fld{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .fld input,.fld select,.fld textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
@@ -329,11 +332,11 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--surface)}
-.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .rv h3{margin:2px 0 10px;font-size:21px}.rvd{color:var(--muted);font-size:13px}
 .rvm{margin:0 0 10px;padding-left:1.1em;font-size:15px}
 .rvt{white-space:pre-wrap;font-size:16.5px;line-height:1.75;margin:0 0 14px;word-break:break-word}
-.rvshots{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.rvshots .shot{aspect-ratio:1}
+.rvshots{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.shots>*{min-width:0}.rvshots .shot{aspect-ratio:1}
 .dlg textarea#f-text{min-height:160px}
 .shot{position:relative;aspect-ratio:3/4;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface) center/cover no-repeat;display:grid;place-items:center;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;text-align:center;padding:4px}
 .shot.has{border-style:solid;border-color:var(--olive)}
@@ -1007,7 +1010,7 @@ function recDialog(r,type){
     ${r.type==='teeth'?'<p class="lede">每次都用同樣的角度和光線拍，之後才能前後比較。</p>':''}
     ${r.type!=='daily'?`<div class="shots">${shots}</div>`:''}${body}${r.type==='daily'?`<div class="fld">腫脹照（選填）</div><div class="shots">${shots}</div>`:''}
     <div class="acts"><button data-x>取消</button><button class="pri" data-ok>存好</button></div>${isNew?'':'<button class="del" data-del>刪除這筆</button>'}`,
-  (box,close)=>{const ta=box.querySelector('textarea#f-text');if(ta){const g=()=>{ta.style.height='auto';ta.style.height=Math.max(160,ta.scrollHeight+4)+'px';};ta.addEventListener('input',g);setTimeout(g,0);}
+  (box,close)=>{const ta=box.querySelector('textarea#f-text');if(ta){const g=()=>{const st=box.scrollTop;ta.style.height='auto';ta.style.height=Math.max(160,ta.scrollHeight+4)+'px';box.scrollTop=st;};ta.addEventListener('input',g);setTimeout(g,0);}
     const p=box.querySelector('#f-pain');if(p)p.oninput=()=>box.querySelector('#painv').textContent=p.value;
     const redrawShots=()=>{const html=shotsH();box.querySelectorAll('.shots').forEach(x=>x.innerHTML=html);paint(box);};
     box.addEventListener('change',async e=>{
