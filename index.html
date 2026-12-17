@@ -330,6 +330,11 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--surface)}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.rv h3{margin:2px 0 10px;font-size:21px}.rvd{color:var(--muted);font-size:13px}
+.rvm{margin:0 0 10px;padding-left:1.1em;font-size:15px}
+.rvt{white-space:pre-wrap;font-size:16.5px;line-height:1.75;margin:0 0 14px;word-break:break-word}
+.rvshots{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.rvshots .shot{aspect-ratio:1}
+.dlg textarea#f-text{min-height:160px}
 .shot{position:relative;aspect-ratio:3/4;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface) center/cover no-repeat;display:grid;place-items:center;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;text-align:center;padding:4px}
 .shot.has{border-style:solid;border-color:var(--olive)}
 .shot.vid{background-color:#3b3a36}
@@ -900,13 +905,13 @@ const dense=diff<=7&&post<=30;
 function renderLog(){
   $('#dense').innerHTML=dense?(()=>{const done=D.records.some(r=>r.type==='daily'&&r.date===todayStr());return `<div class="banner"><span>密集紀錄期（術前一週到術後一個月）：${done?'今天記好了 ✓':'今天還沒記'}</span>${done?'':'<button data-new="daily">記今天</button>'}</div>`;})():'';
   $('#logchips').innerHTML=[['all','全部'],['teeth','齒列照'],['daily','每日紀錄'],['note','筆記']].map(([k,t])=>`<button data-lf="${k}" aria-pressed="${logF===k&&!cmp}">${t}</button>`).join('')+`<button data-cmp aria-pressed="${cmp}">前後比較</button>`;
-  const L=D.records.filter(r=>logF==='all'||r.type===logF).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));
+  const L=D.records.filter(r=>logF==='all'||r.type===logF).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(recTime(b)||'').localeCompare(recTime(a)||'')||(b.at||0)-(a.at||0));
   $('#cmpwrap').innerHTML=cmp?cmpHTML():'';
   $('#reclist').hidden=cmp;
   $('#reclist').innerHTML=L.length?L.map(r=>{
     const ph=r.type==='teeth'?ANGLES.map(a=>r.photos&&r.photos[a]).filter(Boolean):(r.photos||[]);
     const meta=r.type==='daily'?[r.pain!=null&&r.pain!==''?`疼痛 ${r.pain}/10`:'',r.weight?`體重 ${r.weight} kg`:'',r.food?`吃：${r.food}`:''].filter(Boolean).join('・'):'';
-    return `<button class="rcard" data-rec="${r.id}"><div class="h"><b><span class="tag ${r.type}">${TYPES[r.type]}</span>${esc(r.title||'')}</b><small>${fmtS(r.date)}・${dayTag(r.date)}</small></div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${r.text?`<div class="meta">${esc(r.text)}</div>`:''}${(ph.length+(r.videos||[]).length)?`<div class="thumbs${ph.length+(r.videos||[]).length<4?' few':''}">${ph.map(m=>`<div data-m="${m}"></div>`).join('')}${(r.videos||[]).map(v=>`<div class="vt" data-m="${v.poster||''}"></div>`).join('')}</div>`:''}</button>`;}).join('')
+    return `<button class="rcard" data-rec="${r.id}"><div class="h"><b><span class="tag ${r.type}">${TYPES[r.type]}</span>${esc(r.title||'')}</b><small>${fmtS(r.date)}${recTime(r)?' '+recTime(r):''}・${dayTag(r.date)}</small></div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${r.text?`<div class="meta">${esc(r.text)}</div>`:''}${(ph.length+(r.videos||[]).length)?`<div class="thumbs${ph.length+(r.videos||[]).length<4?' few':''}">${ph.map(m=>`<div data-m="${m}"></div>`).join('')}${(r.videos||[]).map(v=>`<div class="vt" data-m="${v.poster||''}"></div>`).join('')}</div>`:''}</button>`;}).join('')
     :`<div class="empty">${logF==='teeth'||logF==='all'?'還沒有紀錄。先按右下角的「＋」拍第一組齒列照，當作起點。':'還沒有這種紀錄。'}</div>`;
   paint($('#log'));
 }
@@ -923,7 +928,7 @@ $('#log').addEventListener('click',e=>{
   const f=e.target.closest('[data-lf]');if(f){logF=f.dataset.lf;cmp=false;renderLog();return;}
   if(e.target.closest('[data-cmp]')){cmp=!cmp;renderLog();return;}
   const g=e.target.closest('[data-ang]');if(g){cmpAng=g.dataset.ang;renderLog();return;}
-  const r=e.target.closest('[data-rec]');if(r)recDialog(D.records.find(x=>x.id===r.dataset.rec));
+  const r=e.target.closest('[data-rec]');if(r)recView(D.records.find(x=>x.id===r.dataset.rec));
 });
 $('#log').addEventListener('change',e=>{if(e.target.id==='cmpA'){cmpA=+e.target.value;renderLog();}});
 
@@ -971,8 +976,23 @@ function dialog(html,bind){const w=document.createElement('div');w.className='dl
   const close=()=>{w.remove();window.__recEdit=null;};w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
 function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"><button data-t="teeth"><b>齒列照</b><span>六個固定角度</span></button><button data-t="daily"><b>每日紀錄</b><span>疼痛、腫脹、飲食</span></button><button data-t="note"><b>筆記</b><span>回診、想法、照片</span></button><button data-t="item"><b>物品</b><span>在用或要買的東西</span></button></div><div class="acts"><button data-x>取消</button></div>`,
   (box,close)=>box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{close();const t=b.dataset.t;t==='item'?itemDialog(null):recDialog(null,t);}));}
+/* 幾點幾分：新的預設現在；舊的沒填過，用建立時間（同一天才算） */
+const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+const recTime=r=>{if(r.time)return r.time;if(!r.at)return '';const d=new Date(r.at);const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return ds===r.date?hhmm(d):'';};
+/* 點紀錄先用「閱讀」打開：大字看內容、照片小格（點了看大圖），要改再按「修改」 */
+function recView(r){if(!r)return;window.__recEdit=null;
+  const ph=r.type==='teeth'?ANGLES.filter(a=>r.photos&&r.photos[a]).map(a=>`<div class="shot has" data-m="${r.photos[a]}"><span>${a}</span></div>`):(r.photos||[]).map(m=>`<div class="shot has" data-m="${m}"></div>`);
+  const vd=(r.videos||[]).map(v=>`<div class="shot has vid" data-m="${v.poster||''}" data-vid="${v.id}"><i class="play">▶</i></div>`);
+  const meta=r.type==='daily'?[r.pain!=null&&r.pain!==''?`疼痛 ${r.pain}/10`:'',r.swell?`腫脹：${r.swell}`:'',r.weight?`體重 ${r.weight} kg`:'',r.food?`吃：${r.food}`:''].filter(Boolean):[];
+  dialog(`<div class="rv"><small class="rvd">${TYPES[r.type]}・${fmtS(r.date)}${recTime(r)?' '+recTime(r):''}・${dayTag(r.date)}</small>
+    <h3>${esc(r.title||(r.type==='daily'?'每日紀錄':TYPES[r.type]))}</h3>
+    ${meta.length?`<ul class="rvm">${meta.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}
+    ${r.text?`<div class="rvt">${esc(r.text)}</div>`:''}
+    ${ph.length+vd.length?`<div class="shots rvshots">${ph.join('')}${vd.join('')}</div>`:''}
+    <div class="acts"><button data-x>關閉</button><button class="pri" data-edit>修改</button></div></div>`,
+  (box,close)=>{paint(box);box.querySelector('[data-edit]').onclick=()=>{close();recDialog(r);};});}
 function recDialog(r,type){
-  const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),photos:type==='teeth'?{}:[],at:Date.now()};
+  const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type==='daily'&&isNew){const ex=D.records.find(x=>x.type==='daily'&&x.date===r.date);if(ex)return recDialog(ex);}
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
@@ -983,11 +1003,11 @@ function recDialog(r,type){
       <label class="fld">今天吃了什麼<input id="f-food" value="${esc(r.food||'')}" placeholder="例如：安素 2 罐、滴雞精、濃湯"></label>
       <label class="fld">一句話<input id="f-text" value="${esc(r.text||'')}" placeholder="心情、身體的感覺"></label>`
     :`${r.type==='note'?`<label class="fld">標題<input id="f-title" value="${esc(r.title||'')}" placeholder="例如：11/9 羅醫師看診"></label>`:''}<label class="fld">${r.type==='teeth'?'備註（選填）':'內容'}<textarea id="f-text">${esc(r.text||'')}</textarea></label>`;
-  dialog(`<h3>${isNew?'新增':'修改'}${TYPES[r.type]}</h3><label class="fld">日期<input type="date" id="f-date" value="${r.date}"></label>
+  dialog(`<h3>${isNew?'新增':'修改'}${TYPES[r.type]}</h3><div class="row2"><label class="fld">日期<input type="date" id="f-date" value="${r.date}"></label><label class="fld">時間<input type="time" id="f-time" value="${recTime(r)}"></label></div>
     ${r.type==='teeth'?'<p class="lede">每次都用同樣的角度和光線拍，之後才能前後比較。</p>':''}
     ${r.type!=='daily'?`<div class="shots">${shots}</div>`:''}${body}${r.type==='daily'?`<div class="fld">腫脹照（選填）</div><div class="shots">${shots}</div>`:''}
     <div class="acts"><button data-x>取消</button><button class="pri" data-ok>存好</button></div>${isNew?'':'<button class="del" data-del>刪除這筆</button>'}`,
-  (box,close)=>{
+  (box,close)=>{const ta=box.querySelector('textarea#f-text');if(ta){const g=()=>{ta.style.height='auto';ta.style.height=Math.max(160,ta.scrollHeight+4)+'px';};ta.addEventListener('input',g);setTimeout(g,0);}
     const p=box.querySelector('#f-pain');if(p)p.oninput=()=>box.querySelector('#painv').textContent=p.value;
     const redrawShots=()=>{const html=shotsH();box.querySelectorAll('.shots').forEach(x=>x.innerHTML=html);paint(box);};
     box.addEventListener('change',async e=>{
@@ -1000,7 +1020,7 @@ function recDialog(r,type){
     paint(box);
     box.querySelector('[data-ok]').onclick=()=>{
       const v=id=>{const el=box.querySelector(id);return el?el.value.trim():undefined};
-      r.date=v('#f-date')||todayStr();if(r.type==='daily'){r.pain=+v('#f-pain');r.weight=v('#f-weight');r.swell=v('#f-swell');r.food=v('#f-food');}
+      r.date=v('#f-date')||todayStr();r.time=v('#f-time')||'';if(r.type==='daily'){r.pain=+v('#f-pain');r.weight=v('#f-weight');r.swell=v('#f-swell');r.food=v('#f-food');}
       if(r.type==='note')r.title=v('#f-title');r.text=v('#f-text')||'';
       const i=D.records.findIndex(x=>x.id===r.id);if(i>=0)D.records[i]=r;else D.records.push(r);save();close();toast('存好了');renderLog();
     };
