@@ -907,7 +907,7 @@ const TYPES={teeth:'齒列照',daily:'每日紀錄',note:'筆記'};
 let logF='all',cmp=false;
 const dense=diff<=7&&post<=30;
 function renderLog(){
-  $('#dense').innerHTML=dense?(()=>{const done=D.records.some(r=>r.type==='daily'&&r.date===todayStr());return `<div class="banner"><span>密集紀錄期（術前一週到術後一個月）：${done?'今天記好了 ✓':'今天還沒記'}</span>${done?'':'<button data-new="daily">記今天</button>'}</div>`;})():'';
+  $('#dense').innerHTML=dense?(()=>{const done=D.records.some(r=>r.type==='daily'&&r.date===todayStr());return `<div class="banner"><span>密集紀錄期（術前一週到術後一個月）：${done?'今天記好了 ✓':'今天還沒記'}</span><button data-new="daily">${done?'再記一筆':'記今天'}</button></div>`;})():'';
   $('#logchips').innerHTML=[['all','全部'],['teeth','齒列照'],['daily','每日紀錄'],['note','筆記']].map(([k,t])=>`<button data-lf="${k}" aria-pressed="${logF===k&&!cmp}">${t}</button>`).join('')+`<button data-cmp aria-pressed="${cmp}">前後比較</button>`;
   const L=D.records.filter(r=>logF==='all'||r.type===logF).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(recTime(b)||'').localeCompare(recTime(a)||'')||(b.at||0)-(a.at||0));
   $('#cmpwrap').innerHTML=cmp?cmpHTML():'';
@@ -997,7 +997,6 @@ function recView(r){if(!r)return;window.__recEdit=null;
   (box,close)=>{paint(box);box.querySelector('[data-edit]').onclick=()=>{close();recDialog(r);};});}
 function recDialog(r,type){
   const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
-  if(r.type==='daily'&&isNew){const ex=D.records.find(x=>x.type==='daily'&&x.date===r.date);if(ex)return recDialog(ex);}
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
     :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>＋ 照片／影片<br>（拍照或相簿）</label>`;
