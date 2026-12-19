@@ -294,7 +294,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .rcard .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
 .rcard .h b{font-size:15px}
 .rcard .h small{color:var(--muted);font-variant-numeric:tabular-nums}
-.rcard .meta{font-size:13px;color:var(--muted)}
+.rcard .meta{font-size:13px;color:var(--muted);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
 .thumbs.few{grid-template-columns:repeat(3,1fr)}
 .thumbs div{aspect-ratio:1;border-radius:6px;background:var(--line) center/cover no-repeat}
@@ -1051,7 +1051,7 @@ function recDialog(r,type){
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
       <label class="fld">今天吃了什麼<input id="f-food" value="${esc(r.food||'')}" placeholder="例如：安素 2 罐、滴雞精、濃湯"></label>
-      <label class="fld">一句話<input id="f-text" value="${esc(r.text||'')}" placeholder="心情、身體的感覺"></label>`
+      <label class="fld">一段話<textarea id="f-text" placeholder="心情、身體的感覺（可以換行）">${esc(r.text||'')}</textarea></label>`
     :`${r.type==='note'?`<label class="fld">標題<input id="f-title" value="${esc(r.title||'')}" placeholder="例如：11/9 羅醫師看診"></label>`:''}<label class="fld">${r.type==='teeth'?'備註（選填）':'內容'}<textarea id="f-text">${esc(r.text||'')}</textarea></label>`;
   dialog(`<h3>${isNew?'新增':'修改'}${TYPES[r.type]}</h3><div class="row2"><label class="fld">日期<input type="date" id="f-date" value="${r.date}"></label><label class="fld">時間<input type="time" id="f-time" value="${recTime(r)}"></label></div>
     ${r.type==='teeth'?'<p class="lede">每次都用同樣的角度和光線拍，之後才能前後比較。</p>':''}
