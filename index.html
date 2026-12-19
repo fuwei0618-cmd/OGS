@@ -345,6 +345,23 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .shot.vid .play,.thumbs .vt::after{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#fff;font-size:30px;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none}
 .thumbs .vt{position:relative;background-color:#3b3a36}.thumbs .vt::after{content:'▶';font-size:16px}
 .shot .vp{position:absolute;left:6px;right:6px;bottom:6px;font-size:11px;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 6px;text-align:center;pointer-events:none}
+.cam{position:fixed;inset:0;z-index:10000;background:#000;color:#fff}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam video.mir{transform:scaleX(-1)}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.camflash.go{animation:cf .25s}
+@keyframes cf{from{opacity:.8}to{opacity:0}}
+.camtop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cammode{display:flex;background:rgba(0,0,0,.45);border-radius:99px;padding:3px}
+.cammode button{border:0;background:none;color:#fff;font:700 15px var(--body);padding:6px 16px;border-radius:99px;cursor:pointer}
+.cammode button[aria-pressed=true]{background:#fff;color:#222}
+.camn{font-size:13px;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 10px}.camn:empty{display:none}
+.cambar{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around}
+.cambar button{border:0;cursor:pointer;color:#fff;font:700 16px var(--body)}
+.camdone,.camflip{background:rgba(0,0,0,.45);border-radius:99px;min-width:72px;height:44px;padding:0 14px;font-size:18px}
+.camdone{font-size:16px}
+.camshut{width:74px;height:74px;border-radius:50%;background:transparent;border:4px solid #fff!important;display:grid;place-items:center}
+.camshut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:all .2s}
+.camshut.v i{background:#e0483a}.camshut.rec i{width:28px;height:28px;border-radius:6px}
+.shot[data-cam]{font:inherit;font-size:12px;color:var(--muted);line-height:1.5}
 .pv video{margin:auto;max-width:100%;max-height:100%;display:block;background:#000}
 .pv .pvmsg{margin:auto;color:#fff;font-size:15px;text-align:center;padding:24px;line-height:1.6}
 .shot.has span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px}
@@ -832,6 +849,36 @@ async function shrink(file){
   const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));
 }
+/* 手冊內建相機：拍完不用一直按「使用照片」，可以連續拍、也能錄影，按完成才回去 */
+async function openCam(onPhoto,onVideo){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('這台裝置不能用內建相機，請用「＋ 照片／影片」');return;}
+  const w=document.createElement('div');w.className='cam';
+  w.innerHTML=`<video playsinline muted autoplay></video><div class="camflash"></div>
+    <div class="camtop"><div class="cammode"><button data-mode="p" aria-pressed="true">拍照</button><button data-mode="v" aria-pressed="false">錄影</button></div><span class="camn"></span></div>
+    <div class="cambar"><button class="camdone">完成</button><button class="camshut" aria-label="拍照"><i></i></button><button class="camflip" aria-label="切換前後鏡頭">⟲</button></div>`;
+  document.body.appendChild(w);const vid=w.querySelector('video'),shut=w.querySelector('.camshut'),nEl=w.querySelector('.camn');
+  let stream=null,face='user',mode='p',rec=null,chunks=[],np=0,nv=0,busy=0;
+  const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;};
+  const start=async()=>{stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920},height:{ideal:1080}},audio:mode==='v'});}
+    catch(e){toast('沒辦法打開相機，請在設定裡允許相機'+(mode==='v'?'和麥克風':''));close();return;}
+    vid.srcObject=stream;vid.classList.toggle('mir',face==='user');};
+  const count=()=>{nEl.textContent=[np?`已拍 ${np} 張`:'',nv?`影片 ${nv} 支`:'',busy?'存檔中⋯⋯':''].filter(Boolean).join('・');};
+  const close=()=>{if(rec&&rec.state==='recording')rec.stop();stop();w.remove();};
+  w.querySelector('.camdone').onclick=()=>{if(rec&&rec.state==='recording'){toast('先停止錄影');return;}close();};
+  w.querySelector('.camflip').onclick=()=>{if(rec&&rec.state==='recording')return;face=face==='user'?'environment':'user';start();};
+  w.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(rec&&rec.state==='recording')return;mode=b.dataset.mode;w.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));shut.classList.toggle('v',mode==='v');start();});
+  shut.onclick=()=>{
+    if(mode==='p'){if(!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
+      const f=w.querySelector('.camflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+      busy++;count();c.toBlob(async b=>{if(b){await onPhoto(b);np++;}busy--;count();},'image/jpeg',.9);return;}
+    if(rec&&rec.state==='recording'){rec.stop();return;}
+    const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+    if(!window.MediaRecorder){toast('這台裝置不能錄影，請用「＋ 照片／影片」');return;}
+    chunks=[];rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    rec.onstop=async()=>{shut.classList.remove('rec');const type=rec.mimeType||mt||'video/mp4';const b=new Blob(chunks,{type});busy++;count();
+      const f=new File([b],'cam.'+(type.includes('mp4')?'mp4':'webm'),{type});await onVideo(f);nv++;busy--;count();};
+    rec.start(1000);shut.classList.add('rec');};
+  start();}
 async function addPhoto(file){const id=uid(),b=await shrink(file);await IDB.put(id,b);const up=store.get('ogs.pending',[]);up.push(id);store.set('ogs.pending',up);uploadPending();return id;}
 let uploading=false;
 async function uploadPending(){
@@ -999,7 +1046,7 @@ function recDialog(r,type){
   const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
-    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>＋ 照片／影片<br>（拍照或相簿）</label>`;
+    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>＋ 照片／影片<br>（拍照或相簿）</label><button type="button" class="shot" data-cam>📷<br>連續拍照<br>錄影</button>`;
   const shots=shotsH();
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
@@ -1019,6 +1066,8 @@ function recDialog(r,type){
       if(sh){r.photos[sh.dataset.shot]=await addPhoto(e.target.files[0]);}else{for(const f of e.target.files){if((f.type||'').startsWith('video/'))await addV(f);else r.photos.push(await addPhoto(f));}}
       redrawShots();
     });
+    box.addEventListener('click',e=>{const c=e.target.closest('[data-cam]');if(!c)return;e.preventDefault();
+      openCam(async b=>{r.photos.push(await addPhoto(b));redrawShots();},async b=>{try{r.videos.push(await addVideo(b));}catch(err){toast('這支影片存不進來');}redrawShots();});});
     box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;const vt=b.closest('[data-vid]');if(vt)r.videos.splice(+vt.dataset.vi,1);else r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
     paint(box);
     box.querySelector('[data-ok]').onclick=()=>{
