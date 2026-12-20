@@ -358,6 +358,10 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .cambar button{border:0;cursor:pointer;color:#fff;font:700 16px var(--body)}
 .camdone,.camflip{background:rgba(0,0,0,.45);border-radius:99px;min-width:72px;height:44px;padding:0 14px;font-size:18px}
 .camdone{font-size:16px}
+.camtimer{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));border:0;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font:700 14px var(--body);padding:7px 12px;cursor:pointer}
+.camtimer.on{background:#fff;color:#222}
+.camcd{position:absolute;inset:0;display:none;place-items:center;font:800 140px var(--display);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.camcd.go{display:grid}
 .camshut{width:74px;height:74px;border-radius:50%;background:transparent;border:4px solid #fff!important;display:grid;place-items:center}
 .camshut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:all .2s}
 .camshut.v i{background:#e0483a}.camshut.rec i{width:28px;height:28px;border-radius:6px}
@@ -855,9 +859,14 @@ async function openCam(onPhoto,onVideo){
   const w=document.createElement('div');w.className='cam';
   w.innerHTML=`<video playsinline muted autoplay></video><div class="camflash"></div>
     <div class="camtop"><div class="cammode"><button data-mode="p" aria-pressed="true">拍照</button><button data-mode="v" aria-pressed="false">錄影</button></div><span class="camn"></span></div>
-    <div class="cambar"><button class="camdone">完成</button><button class="camshut" aria-label="拍照"><i></i></button><button class="camflip" aria-label="切換前後鏡頭">⟲</button></div>`;
+    <div class="cambar"><button class="camdone">完成</button><button class="camshut" aria-label="拍照"><i></i></button><button class="camflip" aria-label="切換前後鏡頭">⟲</button></div><button class="camtimer" aria-label="倒數計時">⏱ 關</button><div class="camcd"></div>`;
   document.body.appendChild(w);const vid=w.querySelector('video'),shut=w.querySelector('.camshut'),nEl=w.querySelector('.camn');
-  let stream=null,face='user',mode='p',rec=null,chunks=[],np=0,nv=0,busy=0;
+  let stream=null,face='user',mode='p',rec=null,chunks=[],np=0,nv=0,busy=0,tsec=store.get('ogs.camT',0),cding=false;
+  const tb=w.querySelector('.camtimer'),cd=w.querySelector('.camcd');const tLabel=()=>{tb.textContent=tsec?`⏱ ${tsec} 秒`:'⏱ 關';tb.classList.toggle('on',!!tsec);};tLabel();
+  tb.onclick=()=>{if(cding)return;tsec=tsec===0?3:tsec===3?10:0;store.set('ogs.camT',tsec);tLabel();};
+  const countdown=n=>new Promise(res=>{if(!n)return res(true);cding=true;let k=n;cd.textContent=k;cd.classList.add('go');
+    const t=setInterval(()=>{k--;if(k<=0){clearInterval(t);cd.classList.remove('go');cd.textContent='';cding=false;res(w.isConnected);}else cd.textContent=k;},1000);
+    cd.onclick=()=>{clearInterval(t);cd.classList.remove('go');cd.textContent='';cding=false;res(false);};});
   const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;};
   const start=async()=>{stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920},height:{ideal:1080}},audio:mode==='v'});}
     catch(e){toast('沒辦法打開相機，請在設定裡允許相機'+(mode==='v'?'和麥克風':''));close();return;}
@@ -867,7 +876,8 @@ async function openCam(onPhoto,onVideo){
   w.querySelector('.camdone').onclick=()=>{if(rec&&rec.state==='recording'){toast('先停止錄影');return;}close();};
   w.querySelector('.camflip').onclick=()=>{if(rec&&rec.state==='recording')return;face=face==='user'?'environment':'user';start();};
   w.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(rec&&rec.state==='recording')return;mode=b.dataset.mode;w.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));shut.classList.toggle('v',mode==='v');start();});
-  shut.onclick=()=>{
+  shut.onclick=async()=>{if(cding)return;
+    if(!(rec&&rec.state==='recording')&&tsec){if(!(await countdown(tsec)))return;}
     if(mode==='p'){if(!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
       const f=w.querySelector('.camflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
       busy++;count();c.toBlob(async b=>{if(b){await onPhoto(b);np++;}busy--;count();},'image/jpeg',.9);return;}
@@ -1306,11 +1316,11 @@ const CANDO=[
   '<b>術前是最後機會</b>：想燙、染、剪，最晚術前一週做完，術後一兩個月都不方便。','手術當天不化妝、不擦指甲油、不戴隱形眼鏡。',
   '手術前一週不喝酒。咖啡照常，手術前一晚照醫院的禁食時間停。','術前不出國，避免感冒、延誤手術。','照常做。術前可以把常做的動作記下來，術後照階段慢慢加回來。']},
  {name:'術後 1 個月內',date:'12/18–1/17',from:0,to:30,c:[
-  '不運動。只散步，2 週後約 15 分鐘。','第 1 週擦澡、躺著洗頭；之後溫水淋浴，不泡澡。','不唱、不哼。可以做不出聲的：腹式呼吸、聽歌、腦內唱。','停。整理歌單，挑術後第一場要唱的熟歌。','不騎。醫師說 1 個月後才可以。',
+  '不運動，也先不去健身房（橢圓機會讓臉更腫）。只在家散步，2 週後約 15 分鐘。','第 1 週擦澡、躺著洗頭；之後溫水淋浴，不泡澡。','不唱、不哼。可以做不出聲的：腹式呼吸、聽歌、腦內唱。','停。整理歌單，挑術後第一場要唱的熟歌。','不騎。醫師說 1 個月後才可以。',
   '先靠安素、高蛋白補蛋白質。保健品等醫師說可以再吃。<b>鎂</b>前兩週不吃，只吃醫院開的藥。約一個月回診問醫師，同意後再開始，晚餐後或睡前吃；吞不下就改粉狀。','不燙不染。洗頭躺著洗或請人幫忙，不要去美髮院仰躺洗。','只做溫和保濕，嘴唇擦凡士林。不化妝、不去角質。',
   '不喝酒（還在吃止痛藥、抗生素）。咖啡放到溫涼、少量，用湯匙或針筒，不用吸管。','不搭。腫脹還大、氣壓變化會不舒服，也要回診。','第 1 週只做腳踝繞圈、深呼吸、慢走。第 2 週起可以做坐姿、站姿的溫和伸展：肩膀、手臂、側腰；腿後側坐在椅子上伸直，背打直、不低頭。先不做前彎、下犬式、嬰兒式、趴姿、倒立。']},
  {name:'1 個月～6 週',date:'1/18–1/28',from:31,to:42,c:[
-  '散步、快走等輕度有氧。還不能重訓。','還是只淋浴。口內傷口約 6 週才長好，先不泡池、不游泳。','說話正常、不痛之後，閉嘴輕哼：中音域、小聲、一次 10 分鐘內。','還不行。可以去看別人街演、錄自己哼。','可以騎了。安全帽扣帶不要勒到下巴，先騎短程。',
+  '散步、快走等輕度有氧；醫師同意後可以輕鬆踩<b>橢圓機</b>（邊踩還能說話、不喘，15–20 分鐘）。還不能重訓。','還是只淋浴。口內傷口約 6 週才長好，先不泡池、不游泳。','說話正常、不痛之後，閉嘴輕哼：中音域、小聲、一次 10 分鐘內。','還不行。可以去看別人街演、錄自己哼。','可以騎了。安全帽扣帶不要勒到下巴，先騎短程。',
   '回診問醫師，同意後開始吃<b>甘胺酸鎂</b>（晚上）。養髮的 B 群、鋅放早餐或午餐後，跟鎂隔 2 小時；鐵抽血偏低才補。','先不燙染。可以剪髮，坐著剪、不要仰躺洗頭。','消腫後可以淡妝，避開傷口和還麻的地方，卸妝要輕。',
   '傷口還沒長好，先不喝酒。咖啡可以正常喝，不要太燙。','短程先問醫師。上顎、鼻子有動到的話，氣壓變化更要注意。','慢慢回到平常的伸展程度。劈腿可以練，上身保持直立、不要往前趴。前彎只到頭還在心臟以上。']},
  {name:'6 週～3 個月',date:'1/29–3/17',from:43,to:89,c:[
