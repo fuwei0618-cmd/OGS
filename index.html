@@ -1056,7 +1056,7 @@ function recDialog(r,type){
   const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
-    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>＋ 照片／影片<br>（拍照或相簿）</label><button type="button" class="shot" data-cam>📷<br>連續拍照<br>錄影</button>`;
+    :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<button type="button" class="shot" data-cam>📷<br>拍照・錄影<br>（可連拍、倒數）</button><label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>🖼<br>從相簿選</label>`;
   const shots=shotsH();
   const body=r.type==='daily'?`<div class="fld">疼痛（0 不痛～10 最痛）<div class="pain"><input type="range" min="0" max="10" step="1" id="f-pain" value="${r.pain??0}"><b id="painv">${r.pain??0}</b></div></div>
       <div class="row2"><label class="fld">體重（kg）<input id="f-weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label class="fld">腫脹<select id="f-swell">${['','還好','有點腫','很腫','消了一些'].map(s=>`<option ${r.swell===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
