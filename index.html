@@ -899,7 +899,7 @@ async function openCam(onPhoto,onVideo){
   zbtns.forEach(b=>b.onclick=()=>setZ(+b.dataset.z));
   let pd=0,pz=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   view.addEventListener('touchstart',e=>{if(e.touches.length===2){pd=dist(e.touches);pz=z;}},{passive:true});
-  view.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===2&&pd){const nz=pz*dist(e.touches)/pd;if(onUW&&nz<1.4)return;if(!onUW&&nz<.8&&uw&&face==='environment'){pd=0;setZ(.5);return;}setZ(Math.max(1,nz));}},{passive:false});
+  let raf=0,want=1;view.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===2&&pd){const nz=pz*dist(e.touches)/pd;if(onUW&&nz<1.4)return;if(!onUW&&nz<.8&&uw&&face==='environment'){pd=0;setZ(.5);return;}want=Math.max(1,nz);if(!raf)raf=requestAnimationFrame(()=>{raf=0;setZ(want);});}},{passive:false});
   view.addEventListener('touchend',()=>{pd=0;});
   const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;};
   const start=async()=>{stop();const vc=onUW&&uw?{deviceId:{exact:uw}}:{facingMode:face};try{stream=await navigator.mediaDevices.getUserMedia({video:{...vc,width:{ideal:1920},height:{ideal:1080}},audio:mode==='v'});}
