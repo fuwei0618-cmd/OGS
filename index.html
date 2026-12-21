@@ -345,26 +345,29 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .shot.vid .play,.thumbs .vt::after{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#fff;font-size:30px;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none}
 .thumbs .vt{position:relative;background-color:#3b3a36}.thumbs .vt::after{content:'▶';font-size:16px}
 .shot .vp{position:absolute;left:6px;right:6px;bottom:6px;font-size:11px;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:2px 6px;text-align:center;pointer-events:none}
-.cam{position:fixed;inset:0;z-index:10000;background:#000;color:#fff}
-.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam video.mir{transform:scaleX(-1)}
+.cam{position:fixed;inset:0;z-index:10000;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none}
+.camtopbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.camtopbar button{border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:700 15px var(--body);padding:7px 14px;cursor:pointer}
+.camtimer.on{background:#ffd60a!important;color:#222!important}
+.camn{font-size:13px;color:#ffd60a}
+.camview{position:relative;flex:1;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}
 .camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.camflash.go{animation:cf .25s}
 @keyframes cf{from{opacity:.8}to{opacity:0}}
-.camtop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-.cammode{display:flex;background:rgba(0,0,0,.45);border-radius:99px;padding:3px}
-.cammode button{border:0;background:none;color:#fff;font:700 15px var(--body);padding:6px 16px;border-radius:99px;cursor:pointer}
-.cammode button[aria-pressed=true]{background:#fff;color:#222}
-.camn{font-size:13px;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 10px}.camn:empty{display:none}
-.cambar{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around}
-.cambar button{border:0;cursor:pointer;color:#fff;font:700 16px var(--body)}
-.camdone,.camflip{background:rgba(0,0,0,.45);border-radius:99px;min-width:72px;height:44px;padding:0 14px;font-size:18px}
-.camdone{font-size:16px}
-.camtimer{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));border:0;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font:700 14px var(--body);padding:7px 12px;cursor:pointer}
-.camtimer.on{background:#fff;color:#222}
-.camcd{position:absolute;inset:0;display:none;place-items:center;font:800 140px var(--display);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.6)}
-.camcd.go{display:grid}
-.camshut{width:74px;height:74px;border-radius:50%;background:transparent;border:4px solid #fff!important;display:grid;place-items:center}
-.camshut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:all .2s}
-.camshut.v i{background:#e0483a}.camshut.rec i{width:28px;height:28px;border-radius:6px}
+.camcd{position:absolute;inset:0;display:none;place-items:center;font:800 140px var(--display);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.6)}.camcd.go{display:grid}
+.camzoom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(0,0,0,.35);border-radius:99px;padding:4px}
+.camzoom button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 13px var(--body);cursor:pointer;padding:0}
+.camzoom button.on{width:44px;height:44px;margin:-4px 0;color:#ffd60a;font-size:14px}
+.cambottom{padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;align-items:center;background:#000}
+.camrow{width:100%;display:flex;align-items:center;justify-content:space-around}
+.camthumb{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:#222 center/cover no-repeat;cursor:pointer;padding:0}
+.camflip{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.camshut{width:78px;height:78px;border-radius:50%;background:transparent;border:4px solid #fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.camshut i{width:62px;height:62px;border-radius:50%;background:#fff;transition:all .2s}
+.camshut.v i{background:#e0483a}.camshut.rec i{width:30px;height:30px;border-radius:7px}
+.cammode{display:flex;background:rgba(255,255,255,.1);border-radius:99px;padding:4px}
+.cammode button{border:0;background:none;color:#fff;font:700 17px var(--body);padding:7px 20px;border-radius:99px;cursor:pointer}
+.cammode button[aria-pressed=true]{color:#ffd60a;background:rgba(0,0,0,.6)}
 .shot[data-cam]{font:inherit;font-size:12px;color:var(--muted);line-height:1.5}
 .pv video{margin:auto;max-width:100%;max-height:100%;display:block;background:#000}
 .pv .pvmsg{margin:auto;color:#fff;font-size:15px;text-align:center;padding:24px;line-height:1.6}
@@ -855,35 +858,55 @@ async function shrink(file){
 }
 /* 手冊內建相機：拍完不用一直按「使用照片」，可以連續拍、也能錄影，按完成才回去 */
 async function openCam(onPhoto,onVideo){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('這台裝置不能用內建相機，請用「＋ 照片／影片」');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('這台裝置不能用內建相機，請用「從相簿選」');return;}
+  const FLIP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10.5A8 8 0 0 0 5.6 6.3"/><path d="M5.2 2.8v3.9h3.9"/><path d="M4 13.5a8 8 0 0 0 14.4 4.2"/><path d="M18.8 21.2v-3.9h-3.9"/></svg>';
   const w=document.createElement('div');w.className='cam';
-  w.innerHTML=`<video playsinline muted autoplay></video><div class="camflash"></div>
-    <div class="camtop"><div class="cammode"><button data-mode="p" aria-pressed="true">拍照</button><button data-mode="v" aria-pressed="false">錄影</button></div><span class="camn"></span></div>
-    <div class="cambar"><button class="camdone">完成</button><button class="camshut" aria-label="拍照"><i></i></button><button class="camflip" aria-label="切換前後鏡頭">⟲</button></div><button class="camtimer" aria-label="倒數計時">⏱ 關</button><div class="camcd"></div>`;
-  document.body.appendChild(w);const vid=w.querySelector('video'),shut=w.querySelector('.camshut'),nEl=w.querySelector('.camn');
-  let stream=null,face='user',mode='p',rec=null,chunks=[],np=0,nv=0,busy=0,tsec=store.get('ogs.camT',0),cding=false;
+  w.innerHTML=`<div class="camtopbar"><button class="camdone">完成</button><span class="camn"></span><button class="camtimer" aria-label="倒數計時">⏱ 關</button></div>
+    <div class="camview"><video playsinline muted autoplay></video><div class="camflash"></div><div class="camcd"></div>
+      <div class="camzoom"><button data-z="1">1×</button><button data-z="2">2</button><button data-z="3">3</button></div></div>
+    <div class="cambottom"><div class="camrow"><button class="camthumb" aria-label="完成"></button><button class="camshut" aria-label="拍照"><i></i></button><button class="camflip" aria-label="切換前後鏡頭">${FLIP}</button></div>
+      <div class="cammode"><button data-mode="v" aria-pressed="false">錄影</button><button data-mode="p" aria-pressed="true">拍照</button></div></div>`;
+  document.body.appendChild(w);
+  const vid=w.querySelector('video'),view=w.querySelector('.camview'),shut=w.querySelector('.camshut'),nEl=w.querySelector('.camn'),thumb=w.querySelector('.camthumb');
+  const noZoom=e=>e.preventDefault();document.addEventListener('gesturestart',noZoom);document.addEventListener('gesturechange',noZoom);
+  let stream=null,face='user',mode='p',rec=null,chunks=[],np=0,nv=0,busy=0,tsec=store.get('ogs.camT',0),cding=false,z=1,hw=null;
   const tb=w.querySelector('.camtimer'),cd=w.querySelector('.camcd');const tLabel=()=>{tb.textContent=tsec?`⏱ ${tsec} 秒`:'⏱ 關';tb.classList.toggle('on',!!tsec);};tLabel();
   tb.onclick=()=>{if(cding)return;tsec=tsec===0?3:tsec===3?10:0;store.set('ogs.camT',tsec);tLabel();};
   const countdown=n=>new Promise(res=>{if(!n)return res(true);cding=true;let k=n;cd.textContent=k;cd.classList.add('go');
     const t=setInterval(()=>{k--;if(k<=0){clearInterval(t);cd.classList.remove('go');cd.textContent='';cding=false;res(w.isConnected);}else cd.textContent=k;},1000);
     cd.onclick=()=>{clearInterval(t);cd.classList.remove('go');cd.textContent='';cding=false;res(false);};});
+  /* 縮放：鏡頭支援就用鏡頭本身的縮放（錄影也有效），不支援就用畫面裁切（只用在拍照） */
+  const zbtns=w.querySelectorAll('[data-z]');
+  const setZ=nz=>{const max=hw?Math.min(hw.max,5):5;z=Math.max(1,Math.min(max,nz));
+    if(hw){try{stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:Math.max(hw.min,z)}]});}catch(e){}vid.style.transform=face==='user'?'scaleX(-1)':'';}
+    else vid.style.transform=`${face==='user'?'scaleX(-1) ':''}scale(${z})`;
+    const act=[...zbtns].map(b=>+b.dataset.z).filter(v=>v<=z+.01).pop();zbtns.forEach(b=>{const v=+b.dataset.z,on=v===act;b.classList.toggle('on',on);b.textContent=on?`${Math.round(z*10)/10}×`:String(v);});};
+  zbtns.forEach(b=>b.onclick=()=>setZ(+b.dataset.z));
+  let pd=0,pz=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  view.addEventListener('touchstart',e=>{if(e.touches.length===2){pd=dist(e.touches);pz=z;}},{passive:true});
+  view.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===2&&pd)setZ(pz*dist(e.touches)/pd);},{passive:false});
+  view.addEventListener('touchend',()=>{pd=0;});
   const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;};
   const start=async()=>{stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920},height:{ideal:1080}},audio:mode==='v'});}
     catch(e){toast('沒辦法打開相機，請在設定裡允許相機'+(mode==='v'?'和麥克風':''));close();return;}
-    vid.srcObject=stream;vid.classList.toggle('mir',face==='user');};
+    vid.srcObject=stream;const tr=stream.getVideoTracks()[0];const cap=tr.getCapabilities?tr.getCapabilities():{};hw=cap.zoom&&cap.zoom.max>1?cap.zoom:null;
+    w.querySelector('.camzoom').hidden=(mode==='v'&&!hw);setZ(1);};
   const count=()=>{nEl.textContent=[np?`已拍 ${np} 張`:'',nv?`影片 ${nv} 支`:'',busy?'存檔中⋯⋯':''].filter(Boolean).join('・');};
-  const close=()=>{if(rec&&rec.state==='recording')rec.stop();stop();w.remove();};
-  w.querySelector('.camdone').onclick=()=>{if(rec&&rec.state==='recording'){toast('先停止錄影');return;}close();};
+  const close=()=>{if(rec&&rec.state==='recording')rec.stop();stop();document.removeEventListener('gesturestart',noZoom);document.removeEventListener('gesturechange',noZoom);w.remove();};
+  const done=()=>{if(rec&&rec.state==='recording'){toast('先停止錄影');return;}close();};
+  w.querySelector('.camdone').onclick=done;thumb.onclick=done;
   w.querySelector('.camflip').onclick=()=>{if(rec&&rec.state==='recording')return;face=face==='user'?'environment':'user';start();};
   w.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(rec&&rec.state==='recording')return;mode=b.dataset.mode;w.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));shut.classList.toggle('v',mode==='v');start();});
   shut.onclick=async()=>{if(cding)return;
     if(!(rec&&rec.state==='recording')&&tsec){if(!(await countdown(tsec)))return;}
-    if(mode==='p'){if(!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
+    if(mode==='p'){if(!vid.videoWidth)return;const vw=vid.videoWidth,vh=vid.videoHeight,k=hw?1:z,sw=vw/k,sh=vh/k;
+      const c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);c.getContext('2d').drawImage(vid,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
       const f=w.querySelector('.camflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+      thumb.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.5)})`;
       busy++;count();c.toBlob(async b=>{if(b){await onPhoto(b);np++;}busy--;count();},'image/jpeg',.9);return;}
     if(rec&&rec.state==='recording'){rec.stop();return;}
-    const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-    if(!window.MediaRecorder){toast('這台裝置不能錄影，請用「＋ 照片／影片」');return;}
+    if(!window.MediaRecorder){toast('這台裝置不能錄影，請用「從相簿選」');return;}
+    const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
     chunks=[];rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
     rec.onstop=async()=>{shut.classList.remove('rec');const type=rec.mimeType||mt||'video/mp4';const b=new Blob(chunks,{type});busy++;count();
       const f=new File([b],'cam.'+(type.includes('mp4')?'mp4':'webm'),{type});await onVideo(f);nv++;busy--;count();};
