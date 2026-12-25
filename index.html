@@ -458,8 +458,14 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .cdo .n,.ck.n{background:#f1e4d6;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
 .cdo td button.fo{box-shadow:inset 0 0 0 2px #c9a03a}.ck.fo{background:var(--surface);color:#8a6a14;border:1.5px solid #c9a03a}
 .cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
+.cdo td button.lock{opacity:.38;filter:grayscale(.5)}
+.cdo td button.gate{box-shadow:inset 4px 0 0 var(--gc),0 0 0 1.5px var(--gc);position:relative}
+.cdo td button.wait{box-shadow:inset 0 0 0 1.5px var(--gc);border-style:dashed}
+.cdo td button .gt{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--gc);margin-bottom:1px;white-space:nowrap}
+.cdo th.rn .ri{font-style:normal;margin-left:4px;font-size:13px}
+.cdo th small.spl{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#FBE9E4;color:#B04A3A;font-weight:700}
 .spl-card h3{margin:0 0 6px}.spl-card ul{margin:4px 0 0;padding-left:20px}.spl-card li{margin:2px 0}.spl-card p{margin:8px 0 0}
-.spl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spl-row input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff}
+.spl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spl-row input{font:inherit;font-size:15px;padding:8px 10px;min-width:170px;min-height:40px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff}
 .cdo th small.spl{display:block;margin-top:3px;color:#8E2B2B;font-weight:700}
 .spl-note{font-size:13px;color:#8E2B2B;background:#FBF1EE;border-radius:8px;padding:6px 9px}
 .cdo-det{margin-top:10px}.cdo-det b{font-family:var(--display);font-size:16px}.cdo-det p{margin:6px 0 0}
@@ -1388,6 +1394,11 @@ function splintCol(){const n=splintDays();if(n==null)return -1;return CANDO.find
   const bi=$('#boneD');if(bi)bi.addEventListener('change',()=>{D.bone=bi.value||'';save();location.reload();});const bx=$('#boneX');if(bx)bx.onclick=()=>{D.bone='';save();location.reload();};
   const x=$('#splintX');if(x)x.onclick=()=>{D.splint='';save();location.reload();};})();
 
+/* 12/25：表格上的兩道關卡。飲食、唱歌、SV 跟著拆咬合板；重訓、伸展、水療跟著骨頭癒合。
+   日期填了：關卡前的格子上鎖（淡掉＋🔒），關卡那一格標「🦷 幾月幾號起」；還不知道：受影響的格子標「等拆咬合板」。 */
+function gateOf(r){if(['飲食','唱歌','SV'].includes(r))return {ic:'🦷',name:'拆咬合板',clr:'#B04A3A',col:splintCol(),txt:splintTxt(),cols:[2,3]};
+  if(['重訓','伸展・瑜伽','水療'].includes(r))return {ic:'🦴',name:'骨頭癒合',clr:'#4F7A45',col:boneCol(),txt:boneTxt(),cols:[3]};return null;}
+function gateCls(G,c){if(G.col>=0){if(c>=1&&c<G.col)return 'lock';if(c===G.col)return 'gate';return '';}return G.cols.includes(c)?'wait':'';}
 /* 什麼時候可以：同一條橫向時間線 */
 const CANDO_ROWS=['重訓','水療','唱歌','SV','騎車','營養品','頭髮','保養化妝','酒、咖啡','搭飛機','伸展・瑜伽','飲食'];
 const CANDO=[
@@ -1422,8 +1433,8 @@ const CANDO_S=[
 (()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[CANDO_ROWS.indexOf('唱歌'),Math.max(ni,0)];
   /* 照三殿排：媽祖殿 → 月老殿（維納斯再分健身房／保養廠／梳化間）→ 導遊 */
   const HALLS=[['媽祖殿・Teresa','h1',[['','唱歌'],['','SV']]],['月老殿・維納斯','h2',[['健身房','伸展・瑜伽'],['健身房','重訓'],['健身房','水療'],['保養廠','營養品'],['保養廠','保養化妝'],['保養廠','酒、咖啡'],['梳化間','頭髮']]],['導遊・生活','h3',[['','飲食'],['','騎車'],['','搭飛機']]]];
-  const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small>${splintCol()===c?`<small class="spl">🦷 拆咬合板 ${splintTxt()}</small>`:''}${boneCol()===c?`<small class="spl" style="color:#5E7A55">🦴 骨頭癒合 ${boneTxt()}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
-    HALLS.map(([hn,hc,rows])=>rows.map(([sub,r],j)=>{const k=CANDO_ROWS.indexOf(r);return `<tr class="${hc}${j===0?' hfirst':''}">${j===0?`<th class="hall" rowspan="${rows.length}"><span>${hn}</span></th>`:''}<th class="rn">${sub?`<small>${sub}</small>`:''}${r}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}${(CANDO_F[c]||[]).includes(r)?' fo':''}" data-cr="${k}" data-cc="${c}">${(CANDO_F[c]||[]).includes(r)?'★ ':''}${lb}</button></td>`;}).join('')}</tr>`;}).join('')).join('')+'</tbody>';
+  const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small>${splintCol()===c?`<small class="spl">🦷 拆咬合板 ${splintTxt()}</small>`:''}${boneCol()===c?`<small class="spl" style="background:#EAF2E2;color:#4F7A45">🦴 骨頭癒合 ${boneTxt()}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
+    HALLS.map(([hn,hc,rows])=>rows.map(([sub,r],j)=>{const k=CANDO_ROWS.indexOf(r);return `<tr class="${hc}${j===0?' hfirst':''}">${j===0?`<th class="hall" rowspan="${rows.length}"><span>${hn}</span></th>`:''}<th class="rn">${sub?`<small>${sub}</small>`:''}${r}${gateOf(r)?`<i class="ri" title="跟著${gateOf(r).name}走">${gateOf(r).ic}</i>`:''}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];const G=gateOf(r),gc=G?gateCls(G,c):'';return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}${(CANDO_F[c]||[]).includes(r)?' fo':''}${gc?' '+gc:''}" style="${G?'--gc:'+G.clr:''}" data-cr="${k}" data-cc="${c}">${gc==='gate'?`<i class="gt">${G.ic} ${G.txt} 起</i>`:gc==='wait'?`<i class="gt">${G.ic} 等${G.name}</i>`:''}${gc==='lock'?'🔒 ':''}${(CANDO_F[c]||[]).includes(r)?'★ ':''}${lb}</button></td>`;}).join('')}</tr>`;}).join('')).join('')+'</tbody>';
     const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>${['飲食','唱歌','SV'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note">🦷 這一列跟著咬合板走：還沒拆之前，照前一階段；拆了以後，從最輕的開始（軟食、小聲哼），再照這張表往右走。${D.splint?'拆咬合板：'+splintTxt():'拆的日期還不知道，回診時問醫生，填在上面。'}</p>`:''}${['重訓','伸展・瑜伽','水療'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note" style="color:#3E5320;background:#EEF4E6">🦴 這一列跟著骨頭癒合走：回診照 X 光、醫生說骨頭長好之前，照前一階段。${D.bone?'骨頭癒合確認：'+boneTxt():'日期還不知道，回診確認後填在上面。'}</p>`:''}`;};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;sel=[+b.dataset.cr,+b.dataset.cc];draw();});
   draw();})();
