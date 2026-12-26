@@ -466,6 +466,8 @@ details.rbox>summary{list-style:none;cursor:pointer;display:flex;align-items:cen
 details.rbox>summary::-webkit-details-marker{display:none}
 details.rbox>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
 details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{padding-bottom:12px}details.rbox>.card{margin-top:0!important;margin-bottom:10px}
+.cdo .mn{background:#fff;color:var(--olive);border:1.5px dashed var(--olive)!important}.cdo .mn.empty{color:var(--muted);border-color:var(--line)!important;font-weight:500}.cdo .mn.sel{border-style:solid!important;border-color:var(--ink)!important}
+.minet{width:100%;font:inherit;font-size:15px;line-height:1.6;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
 .cdo .n,.ck.n{background:#f1e4d6;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
 .cdo td button.fo{box-shadow:inset 0 0 0 2px #c9a03a}.ck.fo{background:var(--surface);color:#8a6a14;border:1.5px solid #c9a03a}
 .cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
@@ -881,6 +883,10 @@ if(D.bagV<32){const old=D.items.find(x=>x.name==='術後：回診問羅醫師什
 if(D.bagV<33){D.visitQ=D.visitQ||{};const mv=(pre,key)=>{D.items.filter(x=>x.name.startsWith(pre)).forEach(x=>{(D.visitQ[key]=D.visitQ[key]||[]).push({t:x.name.slice(pre.length),n:x.note||'',done:x.status!=='buy',ans:''});});D.items=D.items.filter(x=>!x.name.startsWith(pre));};
   mv('1/2 回診：','術後兩週回診');mv('12/14 回診：','臉型討論');D.bagV=33;save();}
 if(D.bagV<34){const q=(D.visitQ&&D.visitQ['術後兩週回診']||[]).find(x=>x.t==='鎂、益生菌什麼時候開始吃');if(q){q.t='鎂、UCII 什麼時候開始吃';q.n='甘胺酸鎂晚上吃；UCII 要不要等；跟抗生素要隔多久';}D.bagV=34;save();}
+if(D.bagV<35){D.stageMine=D.stageMine||{};
+  if(!D.stageMine[2])D.stageMine[2]='改成一天兩次\n（一天三餐太趕、冰淇淋會卡牙）\n\n早午：堅果飲、雞精\n午晚：冰淇淋、面膜、玉米濃湯、優格\n\n一開始的三餐：\n早：堅果飲、雞精\n午：優格\n晚：冰淇淋、面膜、玉米濃湯';
+  if(!D.stageMine[3])D.stageMine[3]='雞精吃完了\n\n到 1/2 回診前（約 13 餐）：\n正餐：安素 1 罐或高蛋白巧克力 1 瓶（安素 10＋高蛋白 7）\n鹹湯換口味：明治玉米濃湯 12 包、真好家湯包 6 包，放溫涼、濾掉固體料\n點心：布丁 3 個、高湯粥 1 包、鮮奶 1 瓶\n補水：含氫水，一天 2 瓶\n\n先不要：人蔘雞精、太燙太酸太辣、咖啡、酒';
+  D.bagV=35;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
@@ -1405,7 +1411,8 @@ const stages=[
 ];
 const nowIdx=post<0?-1:stages.findIndex(s=>post>=s.from&&post<=s.to);let sel=nowIdx>=0?nowIdx:0;
 /* 恢復階段：跟「什麼時候可以」一樣的表格，一列一件事、格子短字，點了看完整說明 */
-const STG_ROWS=[['body','身體狀態'],['care','照護重點'],['food','飲食'],['move','運動'],['stuff','物資']];
+const STG_ROWS=[['body','身體狀態'],['care','照護重點'],['food','飲食'],['mine','我吃的'],['move','運動'],['stuff','物資']];
+const mineOf=c=>(D.stageMine||{})[c]||'';const mineShort=c=>{const t=mineOf(c);if(!t)return '＋ 記';const l=t.split('\n').find(x=>x.trim())||'';return l.length>9?l.slice(0,9)+'⋯':l;};
 const STG_S=[
  {body:'脹痛・快速腫',care:'嚴格冰敷・半坐臥',food:'禁食／少量水',move:'躺著・扶著下床',stuff:'冰敷・靠枕・針筒'},
  {body:'腫脹最高峰',care:'冰敷・針筒灌食',food:'純流質',move:'病房慢走',stuff:'延續'},
@@ -1415,8 +1422,12 @@ const STG_S=[
  {body:'定型・剩 10–15%',care:'保濕・輕按咀嚼肌',food:'慢慢恢復正常',move:'騎車・輕量重訓',stuff:'保濕保養品'}];
 (()=>{const el=$('#stageT'),det=$('#stageDet');let sr=0,sc=Math.max(nowIdx,0);
   const draw=()=>{el.innerHTML=`<thead><tr><th class="rn"></th>${stages.map((x,c)=>`<th class="${c===nowIdx?'now':''}">${x.name}<small>${x.place}</small></th>`).join('')}</tr></thead><tbody>`+
-    STG_ROWS.map(([k,t],r)=>`<tr><th class="rn">${t}</th>${stages.map((x,c)=>`<td class="${c===nowIdx?'now':''}${nowIdx>c?' past':''}"><button class="n${sr===r&&sc===c?' sel':''}" data-sr="${r}" data-sc="${c}">${STG_S[c][k]}</button></td>`).join('')}</tr>`).join('')+'</tbody>';
-    const x=stages[sc],[k,t]=STG_ROWS[sr];det.innerHTML=`<b>${t}・${x.name}</b> <span class="ck n">${x.place}</span><p>${x[k]}${k==='stuff'&&x.budget?`<br><span class="budget">${x.budget}</span>`:''}</p>`;};
+    STG_ROWS.map(([k,t],r)=>`<tr><th class="rn">${t}</th>${stages.map((x,c)=>`<td class="${c===nowIdx?'now':''}${nowIdx>c?' past':''}"><button class="${k==='mine'?(mineOf(c)?'mn':'mn empty'):'n'}${sr===r&&sc===c?' sel':''}" data-sr="${r}" data-sc="${c}">${k==='mine'?esc(mineShort(c)):STG_S[c][k]}</button></td>`).join('')}</tr>`).join('')+'</tbody>';
+    const x=stages[sc],[k,t]=STG_ROWS[sr];
+    if(k==='mine'){det.innerHTML=`<b>${t}・${x.name}</b> <span class="ck n">${x.place}</span><p class="lede" style="margin:4px 0 6px">這個階段實際吃了什麼、準備了什麼、有什麼調整，直接打在這裡（只存在你自己那邊）。</p><textarea class="minet" data-mine="${sc}" placeholder="例如：早：堅果飲、雞精　晚：玉米濃湯">${esc(mineOf(sc))}</textarea>`;
+      const ta=det.querySelector('textarea');const g=()=>{ta.style.height='auto';ta.style.height=Math.max(120,ta.scrollHeight+4)+'px';};g();
+      ta.addEventListener('input',()=>{D.stageMine=D.stageMine||{};D.stageMine[sc]=ta.value;save();g();const b=el.querySelector(`[data-sr="${sr}"][data-sc="${sc}"]`);if(b){b.textContent=mineShort(sc);b.className='mn'+(ta.value?'':' empty')+' sel';}});return;}
+    det.innerHTML=`<b>${t}・${x.name}</b> <span class="ck n">${x.place}</span><p>${x[k]}${k==='stuff'&&x.budget?`<br><span class="budget">${x.budget}</span>`:''}</p>`;};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(!b)return;sr=+b.dataset.sr;sc=+b.dataset.sc;draw();});
   draw();const toNow=()=>{const n=el.querySelector('th.now'),w=el.closest('.tablewrap');if(n&&w&&w.scrollWidth>w.clientWidth){const rn=el.querySelector('th.rn');w.scrollLeft+=n.getBoundingClientRect().left-w.getBoundingClientRect().left-(rn?rn.offsetWidth:0)-8;}};setTimeout(toNow,60);document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab=recover]');if(b)setTimeout(toNow,60);});})();
 
