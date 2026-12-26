@@ -478,6 +478,14 @@ details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{paddin
 .dplus button{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .drow2{display:flex;gap:8px;align-items:center;margin-top:6px}.drow2 .dadd{flex:0 1 130px;min-width:0}.drow2 .dadd input{width:100%!important;margin-top:0;padding:3px 8px;font-size:12px}
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}@media(max-width:480px){.dit,.dcell{width:28px}.dtab .dgs{padding-left:3px}.dtime{padding:2px 6px;margin-right:1px}.dit small{max-width:28px;font-size:8.5px}.dit i{font-size:15px}.dtab{border-spacing:1.5px}}
+.dietbox{max-width:640px!important;width:calc(100vw - 24px);padding:12px!important;max-height:88vh;overflow:auto}
+.dhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.dclose{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
+.dietbox .dmsec{padding:8px 10px;margin-bottom:6px}
+.slog{display:flex;flex-direction:column;gap:3px}.sle{display:grid;grid-template-columns:42px 44px 1fr;align-items:center;gap:6px;border:0;background:var(--bg);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;text-align:left;cursor:pointer;color:var(--ink)}
+.sld{color:var(--muted)}.slk{font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 6px;text-align:center;background:var(--tan);color:var(--clay-ink)}.k剩 .slk{background:var(--olive);color:#fff}
+.sli{display:flex;flex-wrap:wrap;gap:6px}.sli i{font-style:normal}.sli b{font-size:11px;margin-left:1px;color:var(--clay-ink)}
+.sladd{display:flex;gap:6px;margin-top:5px}.sladd select,.sladd input{font:inherit;font-size:12px;padding:3px 6px;height:28px;box-sizing:border-box;width:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);margin:0}.sladd input{flex:1;min-width:0}
+.dbv b{font-weight:700}
 .dleg{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
 .dm{margin-top:8px;display:grid;gap:12px}.dmsec{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .dmt{font-weight:700;font-size:14px;margin-bottom:8px}.dmt span{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
@@ -923,6 +931,7 @@ if(D.bagV<36){D.diet=D.diet||{};const B=['安素','高蛋白','含氫水','藥']
     stock:{'安素':10,'高蛋白':7,'含氫水':13,'玉米濃湯':12,'湯包':6,'布丁':3,'高湯粥':1,'鮮奶':1},until:'2027-01-02',avoid:['人蔘雞精','太燙、太酸、太辣','咖啡','酒']};
   D.bagV=36;save();}
 if(D.bagV<37){const d=dietOf(3);if(d&&d.rows){['湯包','布丁'].forEach(n=>{const r=d.rows.find(x=>x.t===n);if(r)r.v=r.v.map(v=>v?.5:0);});}D.bagV=37;save();}
+if(D.bagV<38){D.stockLog=D.stockLog||[{d:'術前',k:'買',it:{'含氫水':30}},{d:'2026-12-21',k:'補',it:{'堅果飲':null,'優格':null,'冰淇淋':null}},{d:'2026-12-26',k:'剩',it:{'安素':10,'高蛋白':7,'含氫水':13}},{d:'2026-12-26',k:'補',it:{'鮮奶':1,'布丁':3,'湯包':6,'高湯粥':1,'玉米濃湯':12}}];D.bagV=38;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
@@ -1460,6 +1469,14 @@ function dietOf(c){const d=(D.diet||{})[c];if(!d)return d;
   return d;}
 const mineOf=c=>!!dietOf(c);
 const mineShort=c=>{const d=dietOf(c);if(!d||!d.cols||!d.cols.length)return '＋ 記';const all=(d.rows||[]).filter(r=>!ROUT.includes(r.t)&&r.v.every(v=>v===1));return `${d.cols.length} 次・${all.map(r=>ico(r.t)).join('')}`;};
+const ALIAS={'高蛋白飲':'高蛋白','高蛋白巧克力':'高蛋白','明治濃湯':'玉米濃湯','Meiji玉米濃湯':'玉米濃湯','滴雞精':'雞精','亞培安素':'安素'};
+const nm=t=>ALIAS[t]||t;
+function cartBuy(){const o={};['安素','高蛋白','雞精','濃湯'].forEach(k=>{const it=(D.items||[]).find(x=>x.name.includes(k)&&x.ord);if(!it)return;const m=String(it.note||'').match(/[×x]\s*(\d+)/);o[nm(it.name.includes('濃湯')?'明治濃湯':it.name.includes('雞精')?'滴雞精':k)]=m?+m[1]:null;});return o;}
+function stockLog(){return (D.stockLog||[]).map(e=>e.d==='術前'&&e.k==='買'?{...e,it:{...cartBuy(),...e.it}}:e);}
+function stockNow(){let o={};stockLog().forEach(e=>{if(e.k==='剩')o={};Object.entries(e.it).forEach(([k,v])=>{if(v==null)return;o[k]=(o[k]||0)+v;});});return o;}
+function logHTML(){const L=stockLog();const K={'買':'術前買','補':'補貨','剩':'盤點'};
+  return `<div class="slog">${L.map((e,i)=>`<button class="sle k${e.k}" data-sl="${i}"><span class="sld">${e.d==='術前'?'術前':e.d.slice(5).replace('-','/')}</span><span class="slk">${K[e.k]}</span><span class="sli">${Object.entries(e.it).map(([k,v])=>`<i>${ico(k)}${v!=null?`<b>${v}</b>`:''}</i>`).join('')}</span></button>`).join('')}</div>
+  <form class="dadd sladd" data-da="log"><select><option value="補">補貨</option><option value="剩">盤點</option></select><input placeholder="例如：安素10 布丁3" ></form>`;}
 function dietNeed(d){const per={};(d.rows||[]).forEach(r=>{per[r.t]=r.v.reduce((a,b)=>a+(+b||0),0);});
   const days=d.until?Math.max(0,Math.ceil((Date.UTC(+d.until.slice(0,4),+d.until.slice(5,7)-1,+d.until.slice(8,10))-today)/DAY)):0;return {per,days};}
 function dietHTML(c){const d=dietOf(c)||{cols:[],rows:[],stock:{},avoid:[]};const cols=d.cols||[],rows=d.rows||[];
@@ -1469,11 +1486,12 @@ function dietHTML(c){const d=dietOf(c)||{cols:[],rows:[],stock:{},avoid:[]};cons
     <tr><th></th>${R.map(r=>`<th class="${G.some(([_,l],gi)=>gi&&l[0]===r)?'dgs':''}"><button class="dit" data-dxr="${esc(r.t)}" title="${esc(r.t)}"><i>${ico(r.t)}</i><small>${esc(r.t)}</small></button></th>`).join('')}</tr></thead>
     <tbody>${cols.map((c2,i)=>`<tr><th><button class="dtime" data-dxc="${i}">${esc(c2)}</button></th>${R.map(r=>{const v=r.v[i]||0;return `<td class="${G.some(([_,l],gi)=>gi&&l[0]===r)?'dgs':''}"><button class="dcell v${String(v).replace('.','')}" data-dc="${esc(r.t)}|${i}" aria-label="${esc(r.t)} ${esc(c2)}">${v===1?'●':v===.5?'½':''}</button></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="drow2"><form class="dadd" data-da="row"><input placeholder="＋ 東西" list="dlist"></form><span class="dplus"><button data-dnew="1">＋ 一餐</button></span><span class="dleg">● 有　½ 擇一</span></div>`;
-  const {per,days}=dietNeed(d);const st=d.stock||{};
-  const bars=Object.keys(st).map(k=>{const have=+st[k]||0,need=Math.ceil((per[k]||0)*days),ok=have>=need,w=need?Math.min(100,have/need*100):100;
-    return `<div class="dbar"><span class="dbn">${ico(k)} ${esc(k)}</span><span class="dbt"><i class="${ok?'ok':'no'}" style="width:${w}%"></i></span><span class="dbv"><input type="number" min="0" value="${have}" data-ds="${esc(k)}" aria-label="${esc(k)} 庫存">${need?` / ${need}`:''}</span><span class="dbs ${ok?'ok':'no'}">${need?(ok?'✓':'缺 '+(need-have)):''}</span></div>`;}).join('');
+  const {per,days}=dietNeed(d);const st=stockNow();
+  const bars=[...new Set([...Object.keys(st),...Object.keys(per).filter(k=>per[k]&&!['藥','面膜'].includes(k))])].map(k=>{const have=+st[k]||0,need=Math.ceil((per[k]||0)*days),ok=have>=need,w=need?Math.min(100,have/need*100):100;
+    return `<div class="dbar"><span class="dbn">${ico(k)} ${esc(k)}</span><span class="dbt"><i class="${ok?'ok':'no'}" style="width:${w}%"></i></span><span class="dbv"><b>${have}</b>${need?` / ${need}`:''}</span><span class="dbs ${ok?'ok':'no'}">${need?(ok?'✓':'缺 '+(need-have)):''}</span></div>`;}).join('');
   return `<div class="dm"><div class="dmsec"><div class="dmt">一天吃什麼</div>${tbl}</div>
-    <div class="dmsec"><div class="dmt">庫存 ${d.until?`<span>到 ${d.until.slice(5).replace('-','/')} 還有 ${days} 天，數字可以直接改</span>`:''}</div>${bars?`<div class="dbars">${bars}</div>`:'<p class="lede">還沒有庫存</p>'}<form class="dadd" data-da="s"><input placeholder="＋ 加一項庫存" list="dlist"></form></div>
+    <div class="dmsec"><div class="dmt">庫存 ${d.until?`<span>到 ${d.until.slice(5).replace('-','/')} 還 ${days} 天要的量</span>`:''}</div>${bars?`<div class="dbars">${bars}</div>`:'<p class="lede">還沒有庫存</p>'}</div>
+    <div class="dmsec"><div class="dmt">庫存紀錄 <span>點一筆可刪</span></div>${logHTML()}</div>
     ${(d.avoid||[]).length?`<div class="dmsec"><div class="dmt">先不要</div><div class="dav">${d.avoid.map((t,j)=>`<span class="dch avoid">🚫 ${esc(t)}<button class="dx" data-dxa="${j}">✕</button></span>`).join('')}</div></div>`:''}
     <datalist id="dlist">${Object.keys(ICO).map(k=>`<option value="${k}">`).join('')}</datalist></div>`;}
 const STG_S=[
@@ -1483,25 +1501,28 @@ const STG_S=[
  {body:'消 40–50%',care:'可洗頭洗澡',food:'半流質',move:'散步 15 分鐘',stuff:'延續'},
  {body:'消 70–80%',care:'立體口罩・回社交',food:'免咀嚼軟食',move:'散步加長',stuff:'食物升級'},
  {body:'定型・剩 10–15%',care:'保濕・輕按咀嚼肌',food:'慢慢恢復正常',move:'騎車・輕量重訓',stuff:'保濕保養品'}];
+function openDiet(sc){const x=stages[sc];dialog(`<div class="dhd"><b>我吃的・${x.name}</b><span class="ck n">${x.place}</span><button class="dclose" data-x aria-label="關閉">✕</button></div><div class="dbody"></div>`,(box,close)=>{box.classList.add('dietbox');
+  const rd=()=>{box.querySelector('.dbody').innerHTML=dietHTML(sc);const st=$('#stageT');if(st)st.dispatchEvent(new CustomEvent('redraw'));};
+  const dd=()=>{D.diet=D.diet||{};if(!D.diet[sc])D.diet[sc]={cols:['第 1 次'],rows:[],stock:{},avoid:[]};return dietOf(sc);};
+  box.addEventListener('click',e=>{if(e.target.closest('[data-x]'))return;const t=e.target.closest('[data-dc],[data-dxr],[data-dxc],[data-dxa],[data-dnew],[data-sl]');if(!t)return;e.preventDefault();const d=dd();
+    if(t.dataset.dc){const [n,i]=t.dataset.dc.split('|');const r=d.rows.find(x=>x.t===n);const v=r.v[+i]||0;r.v[+i]=v===0?1:v===1?.5:0;}
+    else if(t.dataset.dxr){if(!confirm('拿掉「'+t.dataset.dxr+'」？'))return;d.rows=d.rows.filter(x=>x.t!==t.dataset.dxr);}
+    else if(t.dataset.dxc!=null){const i=+t.dataset.dxc;const nm=prompt('改名，或清空＝拿掉這一餐',d.cols[i]);if(nm===null)return;if(nm.trim()){d.cols[i]=nm.trim();save();rd();return;}d.cols.splice(i,1);d.rows.forEach(r=>r.v.splice(i,1));}
+    else if(t.dataset.sl!=null){const L=D.stockLog||[];const e2=stockLog()[+t.dataset.sl];if(!confirm('刪掉這筆紀錄？'))return;const j=L.indexOf(L.find(x=>x.d===e2.d&&x.k===e2.k&&JSON.stringify(Object.keys(x.it))===JSON.stringify(Object.keys(e2.it).filter(k=>k in x.it))));if(j>=0)L.splice(j,1);}
+    else if(t.dataset.dxa!=null)d.avoid.splice(+t.dataset.dxa,1);
+    else if(t.dataset.dnew){const nm=prompt('這一餐叫什麼？（例如：睡前）','第 '+(d.cols.length+1)+' 次');if(!nm)return;d.cols.push(nm);d.rows.forEach(r=>r.v.push(0));}
+    save();rd();});
+  box.addEventListener('submit',e=>{const f=e.target.closest('[data-da]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const d=dd();
+    if(f.dataset.da==='log'){const it={};v.replace(/([^\d\s,，、]+)\s*[*×x]?\s*(\d+)?/g,(_,n,q)=>{it[nm(n.trim())]=q?+q:null;});const k=f.querySelector('select').value;(D.stockLog=D.stockLog||[]).push({d:todayStr(),k,it});}else if(f.dataset.da==='row'){if(!d.rows.some(x=>x.t===v))d.rows.push({t:v,v:d.cols.map(()=>0)});}else{d.stock=d.stock||{};d.stock[v]=0;if(!d.until)d.until='2027-01-02';}save();rd();});
+  box.addEventListener('change',e=>{const k=e.target.dataset.ds;if(k==null)return;const d=dd();d.stock[k]=Math.max(0,+e.target.value||0);save();rd();});
+  rd();});}
 (()=>{const el=$('#stageT'),det=$('#stageDet');let sr=0,sc=Math.max(nowIdx,0);
   const draw=()=>{el.innerHTML=`<thead><tr><th class="rn"></th>${stages.map((x,c)=>`<th class="${c===nowIdx?'now':''}">${x.name}<small>${x.place}</small></th>`).join('')}</tr></thead><tbody>`+
     STG_ROWS.map(([k,t],r)=>`<tr><th class="rn">${t}</th>${stages.map((x,c)=>`<td class="${c===nowIdx?'now':''}${nowIdx>c?' past':''}"><button class="${k==='mine'?(mineOf(c)?'mn':'mn empty'):'n'}${sr===r&&sc===c?' sel':''}" data-sr="${r}" data-sc="${c}">${k==='mine'?esc(mineShort(c)):STG_S[c][k]}</button></td>`).join('')}</tr>`).join('')+'</tbody>';
     const x=stages[sc],[k,t]=STG_ROWS[sr];
-    if(k==='mine'){det.innerHTML=`<b>${t}・${x.name}</b> <span class="ck n">${x.place}</span>`+dietHTML(sc);return;}
     det.innerHTML=`<b>${t}・${x.name}</b> <span class="ck n">${x.place}</span><p>${x[k]}${k==='stuff'&&x.budget?`<br><span class="budget">${x.budget}</span>`:''}</p>`;};
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(!b)return;sr=+b.dataset.sr;sc=+b.dataset.sc;draw();});
-  const dd=()=>{D.diet=D.diet||{};if(!D.diet[sc])D.diet[sc]={cols:['第 1 次'],rows:[],stock:{},avoid:[]};return dietOf(sc);};
-  det.addEventListener('click',e=>{const t=e.target.closest('[data-dc],[data-dxr],[data-dxc],[data-dxa],[data-dnew]');if(!t)return;e.preventDefault();const d=dd();
-    if(t.dataset.dc){const [n,i]=t.dataset.dc.split('|');const r=d.rows.find(x=>x.t===n);const v=r.v[+i]||0;r.v[+i]=v===0?1:v===1?.5:0;}
-    else if(t.dataset.dxr){if(!confirm('拿掉「'+t.dataset.dxr+'」？'))return;d.rows=d.rows.filter(x=>x.t!==t.dataset.dxr);}
-    else if(t.dataset.dxc!=null){const i=+t.dataset.dxc;const nm=prompt('改名，或清空＝拿掉這一餐',d.cols[i]);if(nm===null)return;if(nm.trim()){d.cols[i]=nm.trim();save();draw();return;}d.cols.splice(i,1);d.rows.forEach(r=>r.v.splice(i,1));}
-    else if(t.dataset.dxa!=null)d.avoid.splice(+t.dataset.dxa,1);
-    else if(t.dataset.dnew){const nm=prompt('這一餐叫什麼？（例如：睡前）','第 '+(d.cols.length+1)+' 次');if(!nm)return;d.cols.push(nm);d.rows.forEach(r=>r.v.push(0));}
-    save();draw();});
-  det.addEventListener('submit',e=>{const f=e.target.closest('[data-da]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const d=dd();
-    if(f.dataset.da==='row'){if(!d.rows.some(x=>x.t===v))d.rows.push({t:v,v:d.cols.map(()=>0)});}else{d.stock=d.stock||{};d.stock[v]=0;if(!d.until)d.until='2027-01-02';}save();draw();});
-  det.addEventListener('change',e=>{const k=e.target.dataset.ds;if(k==null)return;const d=dd();d.stock[k]=Math.max(0,+e.target.value||0);save();draw();});
-  draw();const toNow=()=>{const n=el.querySelector('th.now'),w=el.closest('.tablewrap');if(n&&w&&w.scrollWidth>w.clientWidth){const rn=el.querySelector('th.rn');w.scrollLeft+=n.getBoundingClientRect().left-w.getBoundingClientRect().left-(rn?rn.offsetWidth:0)-8;}};setTimeout(toNow,60);document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab=recover]');if(b)setTimeout(toNow,60);});})();
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(!b)return;const r=+b.dataset.sr,c=+b.dataset.sc;if(STG_ROWS[r][0]==='mine'){openDiet(c);return;}sr=r;sc=c;draw();});
+  el.addEventListener('redraw',()=>draw());draw();const toNow=()=>{const n=el.querySelector('th.now'),w=el.closest('.tablewrap');if(n&&w&&w.scrollWidth>w.clientWidth){const rn=el.querySelector('th.rn');w.scrollLeft+=n.getBoundingClientRect().left-w.getBoundingClientRect().left-(rn?rn.offsetWidth:0)-8;}};setTimeout(toNow,60);document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab=recover]');if(b)setTimeout(toNow,60);});})();
 
 
 /* 12/25：咬合板。飲食、發聲的進度跟著拆咬合板的日子走，日期回診時問醫生再填 */
