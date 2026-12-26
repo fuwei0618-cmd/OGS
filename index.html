@@ -215,6 +215,12 @@ section.tab{padding-top:8px}
 .tl li.big .dot{background:var(--olive);border-color:var(--olive)}
 .tl .t b{display:block}
 .tl .t span{font-size:13px;color:var(--muted)}
+.mshd{cursor:pointer;position:relative;padding-right:96px}.msq{position:absolute;right:0;top:0;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px;font:inherit;font-size:12.5px;color:var(--olive);font-weight:700;cursor:pointer;white-space:nowrap}
+.msq.none{color:var(--muted);font-weight:400;opacity:.7}
+.vq{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vqi{padding:8px 12px;border-bottom:1px solid var(--line)}.vqi label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.vqi input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:var(--olive)}.vqi span{flex:1;font-size:14.5px;color:var(--ink)}.vqi span small{display:block;font-size:12.5px;color:var(--muted)}
+.vqi.done span{color:var(--muted)}.vqi textarea{width:100%;margin-top:6px;min-height:38px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);resize:vertical}
 
 /* checklist */
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
@@ -866,12 +872,15 @@ if(D.bagV<32){const old=D.items.find(x=>x.name==='術後：回診問羅醫師什
    ['1/2 回診：上唇倒鉤刺痛','拍照給醫師看；問正不正常、要不要處理'],
    ['1/2 回診：什麼時候可以吃免咀嚼軟食','還戴著咬合板也能吃嗎？粥、蒸蛋、豆花、布丁可以嗎？'],
    ['1/2 回診：米諾地爾什麼時候恢復','說明是擦的還是吃的；它會擴張血管，問會不會影響消腫'],
-   ['1/2 回診：鎂、益生菌什麼時候開始吃','甘胺酸鎂晚上吃；跟抗生素要隔多久'],
+   ['1/2 回診：鎂、UCII 什麼時候開始吃','甘胺酸鎂晚上吃；UCII 要不要等；跟抗生素要隔多久'],
    ['1/2 回診：骨板材質、能不能照 MRI','我的腰不舒服，之後可能要照腰椎 MRI；多久以後照比較好'],
    ['1/2 回診：Vocal、SV 什麼時候開始','哪天可以哼歌？哪天可以正常唱、大聲唱？'],
    ['1/2 回診：伸展、橢圓機、重訓、熱敷','哪天骨頭癒合可以確認？橢圓機、加熱眼罩什麼時候可以？'],
    ['1/2 回診：開理賠用診斷書','寫骨性第三類咬合不正、影響咀嚼功能、為重建功能之必要手術；問要幾份']]
   .forEach(([name,note],k)=>{if(!D.items.some(x=>x.name===name))D.items.push({id:'n32_'+k,name,cat:'術前事務',qty:'',status:'buy',when:'術後',bq:{},note});});D.bagV=32;save();}
+if(D.bagV<33){D.visitQ=D.visitQ||{};const mv=(pre,key)=>{D.items.filter(x=>x.name.startsWith(pre)).forEach(x=>{(D.visitQ[key]=D.visitQ[key]||[]).push({t:x.name.slice(pre.length),n:x.note||'',done:x.status!=='buy',ans:''});});D.items=D.items.filter(x=>!x.name.startsWith(pre));};
+  mv('1/2 回診：','術後兩週回診');mv('12/14 回診：','臉型討論');D.bagV=33;save();}
+if(D.bagV<34){const q=(D.visitQ&&D.visitQ['術後兩週回診']||[]).find(x=>x.t==='鎂、益生菌什麼時候開始吃');if(q){q.t='鎂、UCII 什麼時候開始吃';q.n='甘胺酸鎂晚上吃；UCII 要不要等；跟抗生素要隔多久';}D.bagV=34;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
@@ -1038,8 +1047,20 @@ if(diff>1)c.innerHTML=`<div class="label">距離手術還有</div><div class="nu
 else if(diff===1)c.innerHTML=`<div class="label">明天就是手術日</div><div class="num">D-1</div><div class="sub">今天住院。記得聽護理師宣布禁食禁水的時間。</div>`;
 else if(diff===0)c.innerHTML=`<div class="label">今天</div><div class="num">手術日</div><div class="sub">加油，醒來就是新的開始。</div>`;
 else c.innerHTML=`<div class="label">術後第</div><div class="num">${post}<small>天</small></div><div class="sub">到「恢復」頁看這個階段要注意什麼。</div>`;
-const ms=[[2026,10,5,'白醫師討論','帶 Mood Board 照片'],[2026,11,9,'羅醫師回診','牙模、照相、3D 模擬、麻醉問診、抽血、登記住院'],[2026,12,14,'臉型討論','跟醫師討論模擬圖，帶看診簡報'],[2026,12,10,'貓咪託管','12/10（四）或 12/11（五）；記得通知打掃阿姨'],[2026,12,17,'住院',''],[2026,12,18,'手術','',true],[2026,12,20,'出院','到哥哥家休養'],[null,7,null,'術後一週回診','洗頭、補貨'],[null,14,null,'術後兩週回診','可走路 15 分鐘'],[null,30,null,'術後一個月回診','可以騎車'],[null,42,null,'6～8 週回診','確認骨頭癒合；問咬合板什麼時候拆']].concat(D.splint?[[+D.splint.slice(0,4),+D.splint.slice(5,7),+D.splint.slice(8,10),'🦷 拆咬合板','飲食和發聲從這天重新算',true]]:[]).sort((a,b)=>(a[0]?Date.UTC(a[0],a[1]-1,a[2]):surgery+a[1]*DAY)-(b[0]?Date.UTC(b[0],b[1]-1,b[2]):surgery+b[1]*DAY));
-$('#milestones').innerHTML=ms.map(m=>{const t=m[0]?Date.UTC(m[0],m[1]-1,m[2]):surgery+m[1]*DAY;return `<li class="${t<today?'past':''} ${m[5]?'big':''}"><div class="d">${fmt(t)}</div><div class="dot"></div><div class="t"><b>${m[3]}</b>${m[4]?`<span>${m[4]}</span>`:''}</div></li>`;}).join('');
+const ms=[[2026,10,5,'白醫師討論','帶 Mood Board 照片'],[2026,11,9,'羅醫師回診','牙模、照相、3D 模擬、麻醉問診、抽血、登記住院'],[2026,12,14,'臉型討論','跟醫師討論模擬圖，帶看診簡報'],[2026,12,10,'貓咪託管','12/10（四）或 12/11（五）；記得通知打掃阿姨'],[2026,12,17,'住院',''],[2026,12,18,'手術','',true],[2026,12,20,'出院','到哥哥家休養'],[null,7,null,'術後一週回診','洗頭、補貨'],[2027,1,2,'術後兩週回診','可走路 15 分鐘'],[null,30,null,'術後一個月回診','可以騎車'],[null,42,null,'6～8 週回診','確認骨頭癒合；問咬合板什麼時候拆']].concat(D.splint?[[+D.splint.slice(0,4),+D.splint.slice(5,7),+D.splint.slice(8,10),'🦷 拆咬合板','飲食和發聲從這天重新算',true]]:[]).sort((a,b)=>(a[0]?Date.UTC(a[0],a[1]-1,a[2]):surgery+a[1]*DAY)-(b[0]?Date.UTC(b[0],b[1]-1,b[2]):surgery+b[1]*DAY));
+/* 回診要問的問題掛在時間線上：點那一天展開，打勾、寫醫師怎麼說 */
+const msOpen=new Set();
+function renderMS(){const VQ=D.visitQ||{};
+  $('#milestones').innerHTML=ms.map(m=>{const t=m[0]?Date.UTC(m[0],m[1]-1,m[2]):surgery+m[1]*DAY,k=m[3],Q=VQ[k]||[],open=msOpen.has(k),dn=Q.filter(q=>q.done).length;
+    return `<li class="${t<today?'past':''} ${m[5]?'big':''}${open?' open':''}"><div class="d">${fmt(t)}</div><div class="dot"></div><div class="t"><div class="mshd" data-ms="${esc(k)}"><b>${m[3]}</b>${m[4]?`<span>${m[4]}</span>`:''}<button class="msq${Q.length?'':' none'}" data-ms="${esc(k)}">${Q.length?`要問 ${dn}/${Q.length}`:'＋ 要問的'} ${open?'▴':'▾'}</button></div>`+
+    (open?`<div class="vq">${Q.map((q,i)=>`<div class="vqi${q.done?' done':''}"><label><input type="checkbox" data-vqd="${esc(k)}|${i}" ${q.done?'checked':''}><span>${esc(q.t)}${q.n?`<small>${esc(q.n)}</small>`:''}</span><button class="fx" data-vqx="${esc(k)}|${i}" aria-label="刪掉">✕</button></label><textarea data-vqa="${esc(k)}|${i}" placeholder="醫師怎麼說">${esc(q.ans||'')}</textarea></div>`).join('')}<form class="fadd" data-vqf="${esc(k)}"><input placeholder="＋ 加一題要問的" aria-label="加一題"></form></div>`:'')+`</div></li>`;}).join('');}
+renderMS();
+const msEl=$('#milestones');
+msEl.addEventListener('click',e=>{const x=e.target.closest('[data-vqx]');if(x){e.preventDefault();const [k,i]=x.dataset.vqx.split('|');D.visitQ[k].splice(+i,1);save();renderMS();return;}
+  if(e.target.closest('.vq'))return;const h=e.target.closest('[data-ms]');if(!h)return;const k=h.dataset.ms;msOpen.has(k)?msOpen.delete(k):msOpen.add(k);renderMS();});
+msEl.addEventListener('change',e=>{const d=e.target.dataset.vqd;if(!d)return;const [k,i]=d.split('|');D.visitQ[k][+i].done=e.target.checked;save();renderMS();});
+msEl.addEventListener('input',e=>{const a=e.target.dataset.vqa;if(!a)return;const [k,i]=a.split('|');D.visitQ[k][+i].ans=e.target.value;save();});
+msEl.addEventListener('submit',e=>{const f=e.target.closest('[data-vqf]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const k=f.dataset.vqf;D.visitQ=D.visitQ||{};(D.visitQ[k]=D.visitQ[k]||[]).push({t:v,n:'',done:false,ans:''});save();renderMS();const n=document.querySelector(`[data-vqf="${k}"] input`);if(n)n.focus();});
 
 /* ---------- 紀錄 ---------- */
 const ANGLES=['正面咬合','左側','右側','上排','下排','微笑'];
@@ -1183,7 +1204,7 @@ const fmtB=b=>{if(!b)return '';const [y,m,d]=b.split('-');return d?`${+m}/${+d} 
 function stLabel(it){return isTask(it)?ST_TASK[it.status==='buy'?'buy':'got']:ST[it.status];}
 
 /* 術前事務：分組、一行一件 */
-const TASK_GROUPS=[['1/2 回診',['1/2 回診']],['12/14 回診',['12/14']],['請假與照顧',['請假','看護','阿姨','健身房','群組','媽媽']],['醫療與文件',['診斷書','健保卡','身分證','卸甲']],['錢與理賠',['保險','團險','付款','理賠']],['交通與準備',['接駁','冷凍庫','送過去','衣櫃']],['術後',['術後：']]];
+const TASK_GROUPS=[['請假與照顧',['請假','看護','阿姨','健身房','群組','媽媽']],['醫療與文件',['診斷書','健保卡','身分證','卸甲']],['錢與理賠',['保險','團險','付款','理賠']],['交通與準備',['接駁','冷凍庫','送過去','衣櫃']],['術後',['術後：']]];
 function taskBox(){const T=D.items.filter(isTask);if(!T.length)return '';
   const grp=it=>(TASK_GROUPS.find(([,ks])=>ks.some(k=>it.name.includes(k)))||['其他'])[0];
   const names=[...TASK_GROUPS.map(g=>g[0]),'其他'];const done=T.filter(i=>i.status!=='buy').length;
