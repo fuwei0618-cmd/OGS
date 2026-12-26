@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OGS</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#fbf5ef">
+<meta name="theme-color" content="#f3f1ee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
@@ -124,29 +124,29 @@ input,select,textarea{font-size:16px!important}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-/* Layout: one-column phone app, sticky title bar + fixed bottom tab bar; colors follow the user's own mind-map (olive / tan / clay on peach) */
+/* Layout: one-column phone app, sticky title bar + fixed bottom tab bar; colors: white / grey / milk-tea */
 :root{
-  --bg:#fbe9dc;
-  --surface:#fff6ef;
-  --ink:#3a3a31;
-  --muted:#7b7266;
-  --line:#ecd3c0;
-  --olive:#6b6e5a;
-  --tan:#ddbca5;
-  --clay:#c9927a;
-  --clay-ink:#8f553f;
-  --ok:#5d7a4f;
-  --warn:#b0612f;
+  --bg:#f3f1ee;
+  --surface:#fdfcfa;
+  --ink:#3b3632;
+  --muted:#8b837b;
+  --line:#e3ddd6;
+  --olive:#a38b74;
+  --tan:#e4d8ca;
+  --clay:#b99a80;
+  --clay-ink:#7a604c;
+  --ok:#7f9071;
+  --warn:#b0785a;
   --display:"Noto Serif TC","Songti TC",serif;
   --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#22231d;--surface:#2c2d26;--ink:#efe6dc;--muted:#b3a99c;--line:#3f3f35;
-  --olive:#a7ab92;--tan:#7c6555;--clay:#d59f86;--clay-ink:#e7b39b;--ok:#9cbf8a;--warn:#e39a68;color-scheme:dark}}
+  --bg:#232120;--surface:#2d2a28;--ink:#eee8e2;--muted:#b0a79e;--line:#423d39;
+  --olive:#c2a88f;--tan:#6e5d4f;--clay:#d59f86;--clay-ink:#e7b39b;--ok:#9cbf8a;--warn:#e39a68;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#22231d;--surface:#2c2d26;--ink:#efe6dc;--muted:#b3a99c;--line:#3f3f35;
-  --olive:#a7ab92;--tan:#7c6555;--clay:#d59f86;--clay-ink:#e7b39b;--ok:#9cbf8a;--warn:#e39a68;color-scheme:dark}
+  --bg:#232120;--surface:#2d2a28;--ink:#eee8e2;--muted:#b0a79e;--line:#423d39;
+  --olive:#c2a88f;--tan:#6e5d4f;--clay:#d59f86;--clay-ink:#e7b39b;--ok:#9cbf8a;--warn:#e39a68;color-scheme:dark}
 
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
@@ -370,7 +370,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .camflip{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .camshut{width:78px;height:78px;border-radius:50%;background:transparent;border:4px solid #fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .camshut i{width:62px;height:62px;border-radius:50%;background:#fff;transition:all .2s}
-.camshut.v i{background:#e0483a}.camshut.rec i{width:30px;height:30px;border-radius:7px}
+.camshut.v i{background:#b5735c}.camshut.rec i{width:30px;height:30px;border-radius:7px}
 .cammode{display:flex;background:rgba(255,255,255,.1);border-radius:99px;padding:4px}
 .cammode button{border:0;background:none;color:#fff;font:700 17px var(--body);padding:7px 20px;border-radius:99px;cursor:pointer}
 .cammode button[aria-pressed=true]{color:#ffd60a;background:rgba(0,0,0,.6)}
@@ -420,10 +420,10 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 #sccats{flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:0}
 .room{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);max-width:860px;background:var(--line)}
 .room img{display:block;width:100%;height:auto}
-.pin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:2.5px solid #fffaf4;background:var(--olive);color:#fffaf4;font:700 15px var(--body);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:0}
+.pin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:2.5px solid #fdfcfa;background:var(--olive);color:#fdfcfa;font:700 15px var(--body);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:0}
 .pin.on{background:var(--clay);transform:translate(-50%,-50%) scale(1.15)}
 @media (max-width:560px){.pin{width:30px;height:30px;font-size:13px;border-width:2px}}
-@media (prefers-reduced-motion:no-preference){.pin:not(.on)::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fffaf4;opacity:0;animation:pinRing 2.4s ease-out infinite}@keyframes pinRing{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.35)}}}
+@media (prefers-reduced-motion:no-preference){.pin:not(.on)::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fdfcfa;opacity:0;animation:pinRing 2.4s ease-out infinite}@keyframes pinRing{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.35)}}}
 /* 恢復階段：橫向時間線 */
 .htl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .htl-top .lede{margin:0}
@@ -444,7 +444,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .hcol .more{font-size:12px;color:var(--muted)}
 .cdo-key{display:flex;gap:8px;margin:0 0 8px;font-size:12px}
 .ck{border-radius:999px;padding:2px 10px;font-weight:700}
-.ck.x,.cdo .x{background:#f2dcd4;color:#93402f}.ck.m,.cdo .m{background:#f3e7c9;color:#7d5f1f}.ck.o,.cdo .o{background:#dde7d2;color:#466133}
+.ck.x,.cdo .x{background:#efe2dd;color:#94584a}.ck.m,.cdo .m{background:#efe7da;color:#7a6248}.ck.o,.cdo .o{background:#e4e6dd;color:#5c6a50}
 .cdo{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:13px}
 .cdo th,.cdo td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
 .cdo thead th{font-weight:700;text-align:center;padding:8px 4px;line-height:1.3;background:var(--surface)}
@@ -467,37 +467,38 @@ details.rbox>summary::-webkit-details-marker{display:none}
 details.rbox>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
 details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{padding-bottom:12px}details.rbox>.card{margin-top:0!important;margin-bottom:10px}
 .cdo .mn{background:#fff;color:var(--olive);border:1.5px dashed var(--olive)!important}.cdo .mn.empty{color:var(--muted);border-color:var(--line)!important;font-weight:500}.cdo .mn.sel{border-style:solid!important;border-color:var(--ink)!important}
-.dtw{overflow-x:auto}.dtab{border-collapse:separate;border-spacing:0;width:100%;min-width:0;font-size:14px}
-.dtab th,.dtab td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line)}
-.dtab thead th{position:relative;padding:6px 4px}.dtime{display:inline-block;background:var(--olive);color:#fff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px}
-.dtab thead th .dx{position:absolute;top:0;right:0}.dtab tbody th{text-align:left;white-space:nowrap;font-weight:500;padding-left:2px;font-size:13px}
-@media(max-width:600px){.dtab tbody th .dx{display:none}.dtime{padding:3px 8px}.dtab{font-size:13px}}.dtab tbody th .dx{margin-left:2px}
-.dtab tr.dg td{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding-top:8px;border-bottom:0}
-.dcell{width:100%;min-width:34px;height:32px;border:0;border-radius:8px;background:var(--surface);font:inherit;font-size:16px;cursor:pointer;color:var(--olive)}
-.dcell.v1{background:#dde7d2;color:#466133}.dcell.v05{background:#f3e7c9;color:#7d5f1f;font-weight:700}
-.dplus button{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.drow2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.drow2 .dadd{flex:1;min-width:0}.drow2 .dadd input{width:100%!important;margin-top:0}.dtab td{width:38%}
-.dleg{font-size:12px;color:var(--muted);margin-top:4px}
+.dtw{overflow-x:auto}.dtab{border-collapse:separate;border-spacing:2px;min-width:0;width:auto;font-size:12px}
+.dtab th,.dtab td{padding:0;text-align:center;border:0}.dtab .dgs{padding-left:6px}
+.dgh th{font-size:10.5px;color:var(--muted);font-weight:600;text-align:left;letter-spacing:.05em;border-bottom:1px solid var(--line)!important}
+.dit{border:0;background:none;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:40px;font:inherit;color:var(--ink)}
+.dit i{font-style:normal;font-size:18px;line-height:1.1}.dit small{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40px}
+.dtime{border:0;background:var(--olive);color:#fff;border-radius:99px;padding:2px 8px;font:inherit;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;margin-right:4px}
+.dcell{width:40px;height:26px;border:0;border-radius:6px;background:var(--bg);font:inherit;font-size:11px;cursor:pointer;color:var(--clay-ink);padding:0}
+.dcell.v1{background:var(--tan);color:var(--clay-ink)}.dcell.v05{background:var(--line);color:var(--clay-ink);font-weight:700;font-size:12px}
+.dplus button{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.drow2{display:flex;gap:8px;align-items:center;margin-top:6px}.drow2 .dadd{flex:0 1 130px;min-width:0}.drow2 .dadd input{width:100%!important;margin-top:0;padding:3px 8px;font-size:12px}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}@media(max-width:480px){.dit,.dcell{width:28px}.dtab .dgs{padding-left:3px}.dtime{padding:2px 6px;margin-right:1px}.dit small{max-width:28px;font-size:8.5px}.dit i{font-size:15px}.dtab{border-spacing:1.5px}}
+.dleg{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
 .dm{margin-top:8px;display:grid;gap:12px}.dmsec{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .dmt{font-weight:700;font-size:14px;margin-bottom:8px}.dmt span{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .dmeals{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:2px}.darr{align-self:center;color:var(--muted);font-size:18px}
 .dmeal{flex:1 1 200px;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
 .dmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dmh b{font-size:14px}
 .dbase,.dext,.dav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
-.dch{display:inline-flex;align-items:center;gap:3px;border-radius:99px;padding:3px 4px 3px 9px;font-size:13px;background:#f1e4d6;color:var(--ink)}
-.dch.base{background:var(--olive);color:#fff}.dch.avoid{background:#f2dcd4;color:#93402f}
+.dch{display:inline-flex;align-items:center;gap:3px;border-radius:99px;padding:3px 4px 3px 9px;font-size:13px;background:#ece6df;color:var(--ink)}
+.dch.base{background:var(--olive);color:#fff}.dch.avoid{background:#efe2dd;color:#94584a}
 .dx{border:0;background:none;color:inherit;opacity:.55;cursor:pointer;font-size:11px;padding:0 4px}
 .drt{margin-top:4px;font-size:13px;font-weight:700;color:#7a4566;background:#efe2ea;border-radius:8px;padding:4px 8px;display:flex;justify-content:space-between;align-items:center}
 .dadd input{border:1px dashed var(--line);background:transparent;border-radius:99px;padding:3px 10px;font:inherit;font-size:13px;width:84px;color:var(--ink)}
 .drta input,.dmsec>.dadd input{width:auto;min-width:0;max-width:100%;margin-top:6px}
 .dnew{flex:none;border:1px dashed var(--line);background:transparent;border-radius:12px;padding:0 12px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
 .cdo-det{overflow:hidden}.dm,.dmsec{min-width:0}
-.dbar{display:grid;grid-template-columns:minmax(80px,110px) minmax(40px,1fr) 78px 44px;gap:8px;align-items:center;margin-bottom:5px;font-size:13.5px}
-.dbt{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.dbt i{display:block;height:100%;border-radius:99px}.dbt i.ok{background:#8aa173}.dbt i.no{background:#c9705a}
-.dbv input{width:44px;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:1px 4px;background:var(--surface);color:var(--ink)}
-.dbs{font-weight:700;font-size:12.5px}.dbs.ok{color:#5d7a46}.dbs.no{color:#b04a3a}
+.dbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:18px}.dbar{display:grid;grid-template-columns:76px 1fr 70px 34px;gap:6px;align-items:center;margin-bottom:3px;font-size:12px}
+.dbt{height:6px;background:var(--line);border-radius:99px;overflow:hidden}.dbt i{display:block;height:100%;border-radius:99px}.dbt i.ok{background:var(--ok)}.dbt i.no{background:var(--clay)}
+.dbv input{height:22px;box-sizing:border-box;margin:0;width:40px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 2px;text-align:center;-moz-appearance:textfield;background:var(--surface);color:var(--ink)}
+.dbs{font-weight:700;font-size:11px}.dbs.ok{color:var(--ok)}.dbs.no{color:var(--warn)}
 .minet{width:100%;font:inherit;font-size:15px;line-height:1.6;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
-.cdo .n,.ck.n{background:#f1e4d6;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
+.cdo .n,.ck.n{background:#ece6df;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
 .cdo td button.fo{box-shadow:inset 0 0 0 2px #c9a03a}.ck.fo{background:var(--surface);color:#8a6a14;border:1.5px solid #c9a03a}
 .cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
 .cdo td button.lock{opacity:.38;filter:grayscale(.5)}
@@ -505,11 +506,11 @@ details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{paddin
 .cdo td button.wait{box-shadow:inset 0 0 0 1.5px var(--gc);border-style:dashed}
 .cdo td button .gt{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--gc);margin-bottom:1px;white-space:nowrap}
 .cdo th.rn .ri{font-style:normal;margin-left:4px;font-size:13px}
-.cdo th small.spl{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#FBE9E4;color:#B04A3A;font-weight:700}
+.cdo th small.spl{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:#FBE9E4;color:#a5705c;font-weight:700}
 .spl-card h3{margin:0 0 6px}.spl-card ul{margin:4px 0 0;padding-left:20px}.spl-card li{margin:2px 0}.spl-card p{margin:8px 0 0}
 .spl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spl-row input{font:inherit;font-size:15px;padding:8px 10px;min-width:170px;min-height:40px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff}
-.cdo th small.spl{display:block;margin-top:3px;color:#8E2B2B;font-weight:700}
-.spl-note{font-size:13px;color:#8E2B2B;background:#FBF1EE;border-radius:8px;padding:6px 9px}
+.cdo th small.spl{display:block;margin-top:3px;color:#8a5a48;font-weight:700}
+.spl-note{font-size:13px;color:#8a5a48;background:#FBF1EE;border-radius:8px;padding:6px 9px}
 .cdo-det{margin-top:10px}.cdo-det b{font-family:var(--display);font-size:16px}.cdo-det p{margin:6px 0 0}
 @media (min-width:820px){.cdo{font-size:14px}.cdo td button{min-height:46px;font-size:14px}}
 /* iPad：框架放大，守則排成兩欄 */
@@ -1463,17 +1464,16 @@ function dietNeed(d){const per={};(d.rows||[]).forEach(r=>{per[r.t]=r.v.reduce((
   const days=d.until?Math.max(0,Math.ceil((Date.UTC(+d.until.slice(0,4),+d.until.slice(5,7)-1,+d.until.slice(8,10))-today)/DAY)):0;return {per,days};}
 function dietHTML(c){const d=dietOf(c)||{cols:[],rows:[],stock:{},avoid:[]};const cols=d.cols||[],rows=d.rows||[];
   const same=rows.filter(r=>!ROUT.includes(r.t)&&cols.length&&r.v.every(v=>v===1)),diff=rows.filter(r=>!ROUT.includes(r.t)&&!same.includes(r)),rout=rows.filter(r=>ROUT.includes(r.t));
-  const cell=(r,i)=>{const v=r.v[i]||0;return `<td><button class="dcell v${String(v).replace('.','')}" data-dc="${esc(r.t)}|${i}" aria-label="${esc(r.t)} ${esc(cols[i])}">${v===1?'●':v===.5?'½':''}</button></td>`;};
-  const row=r=>`<tr><th><span>${ico(r.t)} ${esc(r.t)}</span><button class="dx" data-dxr="${esc(r.t)}" aria-label="拿掉">✕</button></th>${cols.map((_,i)=>cell(r,i)).join('')}</tr>`;
-  const grp=(t,L)=>L.length?`<tr class="dg"><td colspan="${cols.length+1}">${t}</td></tr>${L.map(row).join('')}`:'';
-  const tbl=`<div class="dtw"><table class="dtab"><thead><tr><th></th>${cols.map((c2,i)=>`<th><span class="dtime">${esc(c2)}</span><button class="dx" data-dxc="${i}" aria-label="拿掉這一餐">✕</button></th>`).join('')}</tr></thead>
-    <tbody>${grp('每餐都有',same)}${grp('不一樣的',diff)}${grp('每日固定',rout)}</tbody></table></div>
-    <div class="drow2"><form class="dadd" data-da="row"><input placeholder="＋ 加一樣東西" list="dlist"></form><span class="dplus"><button data-dnew="1">＋ 一餐</button></span></div><div class="dleg">點格子切換：● 每次都吃　½ 輪流／擇一　空白＝沒吃</div>`;
+  const G=[['每餐',same],['不同',diff],['每日',rout]].filter(g=>g[1].length),R=G.flatMap(g=>g[1]);
+  const tbl=`<div class="dtw"><table class="dtab"><thead><tr class="dgh"><th></th>${G.map(([t,l],gi)=>`<th colspan="${l.length}" class="${gi?'dgs':''}">${t}</th>`).join('')}</tr>
+    <tr><th></th>${R.map(r=>`<th class="${G.some(([_,l],gi)=>gi&&l[0]===r)?'dgs':''}"><button class="dit" data-dxr="${esc(r.t)}" title="${esc(r.t)}"><i>${ico(r.t)}</i><small>${esc(r.t)}</small></button></th>`).join('')}</tr></thead>
+    <tbody>${cols.map((c2,i)=>`<tr><th><button class="dtime" data-dxc="${i}">${esc(c2)}</button></th>${R.map(r=>{const v=r.v[i]||0;return `<td class="${G.some(([_,l],gi)=>gi&&l[0]===r)?'dgs':''}"><button class="dcell v${String(v).replace('.','')}" data-dc="${esc(r.t)}|${i}" aria-label="${esc(r.t)} ${esc(c2)}">${v===1?'●':v===.5?'½':''}</button></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="drow2"><form class="dadd" data-da="row"><input placeholder="＋ 東西" list="dlist"></form><span class="dplus"><button data-dnew="1">＋ 一餐</button></span><span class="dleg">● 有　½ 擇一</span></div>`;
   const {per,days}=dietNeed(d);const st=d.stock||{};
   const bars=Object.keys(st).map(k=>{const have=+st[k]||0,need=Math.ceil((per[k]||0)*days),ok=have>=need,w=need?Math.min(100,have/need*100):100;
     return `<div class="dbar"><span class="dbn">${ico(k)} ${esc(k)}</span><span class="dbt"><i class="${ok?'ok':'no'}" style="width:${w}%"></i></span><span class="dbv"><input type="number" min="0" value="${have}" data-ds="${esc(k)}" aria-label="${esc(k)} 庫存">${need?` / ${need}`:''}</span><span class="dbs ${ok?'ok':'no'}">${need?(ok?'✓':'缺 '+(need-have)):''}</span></div>`;}).join('');
   return `<div class="dm"><div class="dmsec"><div class="dmt">一天吃什麼</div>${tbl}</div>
-    <div class="dmsec"><div class="dmt">庫存 ${d.until?`<span>到 ${d.until.slice(5).replace('-','/')} 還有 ${days} 天，數字可以直接改</span>`:''}</div>${bars||'<p class="lede">還沒有庫存</p>'}<form class="dadd" data-da="s"><input placeholder="＋ 加一項庫存" list="dlist"></form></div>
+    <div class="dmsec"><div class="dmt">庫存 ${d.until?`<span>到 ${d.until.slice(5).replace('-','/')} 還有 ${days} 天，數字可以直接改</span>`:''}</div>${bars?`<div class="dbars">${bars}</div>`:'<p class="lede">還沒有庫存</p>'}<form class="dadd" data-da="s"><input placeholder="＋ 加一項庫存" list="dlist"></form></div>
     ${(d.avoid||[]).length?`<div class="dmsec"><div class="dmt">先不要</div><div class="dav">${d.avoid.map((t,j)=>`<span class="dch avoid">🚫 ${esc(t)}<button class="dx" data-dxa="${j}">✕</button></span>`).join('')}</div></div>`:''}
     <datalist id="dlist">${Object.keys(ICO).map(k=>`<option value="${k}">`).join('')}</datalist></div>`;}
 const STG_S=[
@@ -1493,8 +1493,8 @@ const STG_S=[
   const dd=()=>{D.diet=D.diet||{};if(!D.diet[sc])D.diet[sc]={cols:['第 1 次'],rows:[],stock:{},avoid:[]};return dietOf(sc);};
   det.addEventListener('click',e=>{const t=e.target.closest('[data-dc],[data-dxr],[data-dxc],[data-dxa],[data-dnew]');if(!t)return;e.preventDefault();const d=dd();
     if(t.dataset.dc){const [n,i]=t.dataset.dc.split('|');const r=d.rows.find(x=>x.t===n);const v=r.v[+i]||0;r.v[+i]=v===0?1:v===1?.5:0;}
-    else if(t.dataset.dxr)d.rows=d.rows.filter(x=>x.t!==t.dataset.dxr);
-    else if(t.dataset.dxc!=null){const i=+t.dataset.dxc;d.cols.splice(i,1);d.rows.forEach(r=>r.v.splice(i,1));}
+    else if(t.dataset.dxr){if(!confirm('拿掉「'+t.dataset.dxr+'」？'))return;d.rows=d.rows.filter(x=>x.t!==t.dataset.dxr);}
+    else if(t.dataset.dxc!=null){const i=+t.dataset.dxc;const nm=prompt('改名，或清空＝拿掉這一餐',d.cols[i]);if(nm===null)return;if(nm.trim()){d.cols[i]=nm.trim();save();draw();return;}d.cols.splice(i,1);d.rows.forEach(r=>r.v.splice(i,1));}
     else if(t.dataset.dxa!=null)d.avoid.splice(+t.dataset.dxa,1);
     else if(t.dataset.dnew){const nm=prompt('這一餐叫什麼？（例如：睡前）','第 '+(d.cols.length+1)+' 次');if(!nm)return;d.cols.push(nm);d.rows.forEach(r=>r.v.push(0));}
     save();draw();});
@@ -1523,8 +1523,8 @@ function splintCol(){const n=splintDays();if(n==null)return -1;return CANDO.find
 
 /* 12/25：表格上的兩道關卡。飲食、Vocal、SV 跟著拆咬合板；重訓、伸展、水療跟著骨頭癒合。
    日期填了：關卡前的格子上鎖（淡掉＋🔒），關卡那一格標「🦷 幾月幾號起」；還不知道：受影響的格子標「等拆咬合板」。 */
-function gateOf(r){if(['飲食','Vocal','SV'].includes(r))return {ic:'🦷',name:'拆咬合板',clr:'#B04A3A',col:splintCol(),txt:splintTxt(),cols:[2,3]};
-  if(['重訓','伸展・瑜伽','水療'].includes(r))return {ic:'🦴',name:'骨頭癒合',clr:'#4F7A45',col:boneCol(),txt:boneTxt(),cols:[3]};return null;}
+function gateOf(r){if(['飲食','Vocal','SV'].includes(r))return {ic:'🦷',name:'拆咬合板',clr:'#a5705c',col:splintCol(),txt:splintTxt(),cols:[2,3]};
+  if(['重訓','伸展・瑜伽','水療'].includes(r))return {ic:'🦴',name:'骨頭癒合',clr:'#8b7560',col:boneCol(),txt:boneTxt(),cols:[3]};return null;}
 function gateCls(G,c){if(G.col>=0){if(c>=1&&c<G.col)return 'lock';if(c===G.col)return 'gate';return '';}return G.cols.includes(c)?'wait':'';}
 /* 什麼時候可以：同一條橫向時間線 */
 const CANDO_ROWS=['重訓','水療','Vocal','SV','騎車','營養品','頭髮','保養化妝','酒、咖啡','搭飛機','伸展・瑜伽','飲食'];
@@ -1560,7 +1560,7 @@ const CANDO_S=[
 (()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[CANDO_ROWS.indexOf('Vocal'),Math.max(ni,0)];
   /* 照三殿排：媽祖殿 → 月老殿（維納斯再分健身房／保養廠／梳化間）→ 導遊 */
   const HALLS=[['媽祖殿・Teresa','h1',[['','Vocal'],['','SV']]],['月老殿・維納斯','h2',[['健身房','伸展・瑜伽'],['健身房','重訓'],['健身房','水療'],['保養廠','營養品'],['保養廠','保養化妝'],['保養廠','酒、咖啡'],['梳化間','頭髮']]],['導遊・生活','h3',[['','飲食'],['','騎車'],['','搭飛機']]]];
-  const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small>${splintCol()===c?`<small class="spl">🦷 拆咬合板 ${splintTxt()}</small>`:''}${boneCol()===c?`<small class="spl" style="background:#EAF2E2;color:#4F7A45">🦴 骨頭癒合 ${boneTxt()}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
+  const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small>${splintCol()===c?`<small class="spl">🦷 拆咬合板 ${splintTxt()}</small>`:''}${boneCol()===c?`<small class="spl" style="background:#EAF2E2;color:#8b7560">🦴 骨頭癒合 ${boneTxt()}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
     HALLS.map(([hn,hc,rows])=>rows.map(([sub,r],j)=>{const k=CANDO_ROWS.indexOf(r);return `<tr class="${hc}${j===0?' hfirst':''}">${j===0?`<th class="hall" rowspan="${rows.length}"><span>${hn}</span></th>`:''}<th class="rn">${sub?`<small>${sub}</small>`:''}${r}${gateOf(r)?`<i class="ri" title="跟著${gateOf(r).name}走">${gateOf(r).ic}</i>`:''}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];const G=gateOf(r),gc=G?gateCls(G,c):'';return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}${(CANDO_F[c]||[]).includes(r)?' fo':''}${gc?' '+gc:''}" style="${G?'--gc:'+G.clr:''}" data-cr="${k}" data-cc="${c}">${gc==='gate'?`<i class="gt">${G.ic} ${G.txt} 起</i>`:gc==='wait'?`<i class="gt">${G.ic} 等${G.name}</i>`:''}${gc==='lock'?'🔒 ':''}${(CANDO_F[c]||[]).includes(r)?'★ ':''}${lb}</button></td>`;}).join('')}</tr>`;}).join('')).join('')+'</tbody>';
     const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>${['飲食','Vocal','SV'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note">🦷 這一列跟著咬合板走：還沒拆之前，照前一階段；拆了以後，從最輕的開始（軟食、小聲哼），再照這張表往右走。${D.splint?'拆咬合板：'+splintTxt():'拆的日期還不知道，回診時問醫生，填在上面。'}</p>`:''}${['重訓','伸展・瑜伽','水療'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note" style="color:#3E5320;background:#EEF4E6">🦴 這一列跟著骨頭癒合走：回診照 X 光、醫生說骨頭長好之前，照前一階段。${D.bone?'骨頭癒合確認：'+boneTxt():'日期還不知道，回診確認後填在上面。'}</p>`:''}`;};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;sel=[+b.dataset.cr,+b.dataset.cc];draw();});
