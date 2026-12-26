@@ -455,6 +455,11 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .cdo td.now{background:color-mix(in srgb,var(--olive) 10%,var(--surface))}
 .cdo td button{display:block;width:100%;min-height:40px;border:2px solid transparent;border-radius:8px;font:inherit;font-weight:700;font-size:13px;line-height:1.3;padding:4px;cursor:pointer}
 .cdo td button.sel{border-color:var(--ink)}
+details.rsec{border-bottom:1px solid var(--line);padding:2px 0}details.rsec>summary,details.rfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.rsec>summary::-webkit-details-marker,details.rfold>summary::-webkit-details-marker{display:none}
+details.rsec>summary::after,details.rfold>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--surface)}
+details.rsec[open]>summary::after,details.rfold[open]>summary::after{content:'收起 ▴'}
+details.rsec>summary h2{margin:14px 0}details.rsec[open]{padding-bottom:14px}details.rfold>summary h3{margin:0}details.rfold[open]>summary{margin-bottom:8px}
 .cdo .n,.ck.n{background:#f1e4d6;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
 .cdo td button.fo{box-shadow:inset 0 0 0 2px #c9a03a}.ck.fo{background:var(--surface);color:#8a6a14;border:1.5px solid #c9a03a}
 .cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
@@ -561,7 +566,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
     <div class="tablewrap cdo-wrap"><table class="cdo" id="cando"></table></div>
     <div class="card cdo-det" id="candoDet"></div>
     <div class="card" style="margin-top:10px">
-      <h3>回去唱歌、SV 時的守則</h3>
+      <h3>回去 Vocal、SV 時的守則</h3>
       <ul style="margin:0;padding-left:1.1em">
         <li><b>不要咬牙唱高音</b>：下巴、牙關用力會壓到剛癒合的骨頭和骨釘。高音上不去就降 Key</li>
         <li><b>不要硬把嘴張大</b>：開口度是慢慢回來的，張不開就先用小母音唱</li>
@@ -569,7 +574,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
         <li><b>痛、拉扯感、又腫起來，馬上停</b>，隔天再試</li>
         <li><b>街演設備請人搬</b>：搬音箱會憋氣、用力，跟重訓一樣先避開</li>
       </ul>
-      <p class="lede" style="margin:8px 0 0">回診時可以直接問醫師：「哪天可以開始哼歌？哪天可以正常唱歌、大聲唱？」問到的日期記在這裡。</p>
+      <p class="lede" style="margin:8px 0 0">回診時可以直接問醫師：「哪天可以開始哼歌？哪天可以正常 Vocal、大聲唱？」問到的日期記在這裡。</p>
     </div>
     <div class="card" style="margin-top:10px">
       <h3>回去重訓、水療時的守則</h3>
@@ -1350,6 +1355,14 @@ consultEl.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(
   CS.photos[sh.dataset.k].splice(+sh.dataset.pi,1);save();renderConsult();});
 renderConsult();
 
+/* 恢復頁折疊：每個大標題和守則卡都可以收起來，想看再打開；開關狀態記在這台裝置 */
+function foldRecover(){const sec=$('#recover');if(!sec||sec.dataset.folded)return;sec.dataset.folded=1;const st=store.get('ogs.fold',{});
+  const mk=(sum,nodes,key,cls)=>{const d=document.createElement('details');d.className=cls;d.dataset.fk=key;if(st[key])d.open=true;const s2=document.createElement('summary');s2.appendChild(sum);d.appendChild(s2);nodes.forEach(n=>d.appendChild(n));
+    d.addEventListener('toggle',()=>{const o=store.get('ogs.fold',{});o[key]=d.open;store.set('ogs.fold',o);});return d;};
+  sec.querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h3');if(!h)return;const key='c:'+h.textContent;const rest=[...c.childNodes].filter(n=>n!==h);c.innerHTML='';c.appendChild(mk(h,rest,key,'rfold'));});
+  const kids=[...sec.children];let i=0;const out=[];
+  while(i<kids.length){const k=kids[i];if(k.tagName==='H2'){const g=[];i++;while(i<kids.length&&kids[i].tagName!=='H2'){g.push(kids[i]);i++;}out.push(mk(k,g,'h:'+(k.childNodes[0].textContent||'').trim(),'rsec'));}else{out.push(k);i++;}}
+  out.forEach(n=>sec.appendChild(n));}
 /* ---------- 恢復階段 ---------- */
 const stages=[
   {name:'術後當天',move:'躺著休息，下床上廁所要有人扶。',from:0,to:0,place:'醫院',body:'麻醉退後開始脹痛，雙頰快速腫脹，口內有血水，大多只能靠眼神或打字溝通。',care:'嚴格冰敷、半坐臥休息（三角靠枕）、穿前開式睡衣，避免嘴巴張太大。',food:'禁食或少量開水，依醫囑。',stuff:'冰敷袋、頭套、靠枕、看護墊、針筒、漱口水、衣物',budget:'約 $4,300–8,300（第一階段總備品）'},
@@ -1387,23 +1400,23 @@ function splintCol(){const n=splintDays();if(n==null)return -1;return CANDO.find
 (()=>{const box=$('#splintCard');if(!box)return;
   const n=splintDays(),left=n==null?null:n-post;
   box.innerHTML=`<h3>🦷 拆咬合板</h3><div class="spl-row"><input type="date" id="splintD" value="${D.splint||''}"><span>${n==null?'還不知道 → 6～8 週回診（約 1/29–2/12）時問醫生':left>0?`還有 ${left} 天（術後第 ${n} 天）`:left===0?'就是今天':`已經拆了 ${-left} 天`}</span>${D.splint?'<button type="button" class="link-btn" id="splintX">清掉</button>':''}</div>
-   <p>飲食和發聲都跟著它走：</p><ul><li><b>戴著的時候</b>：飲食只到免咀嚼軟食、不嚼；發聲最多閉嘴輕哼。</li><li><b>拆了以後</b>：飲食從很軟、切小塊開始練咀嚼；發聲從「嗚、咿」小母音、3 成音量開始。</li><li>下面「什麼時候可以」的<b>飲食、唱歌、SV</b> 三列，以拆的那天為準，不是只看術後幾週。</li></ul>
+   <p>飲食和發聲都跟著它走：</p><ul><li><b>戴著的時候</b>：飲食只到免咀嚼軟食、不嚼；發聲最多閉嘴輕哼。</li><li><b>拆了以後</b>：飲食從很軟、切小塊開始練咀嚼；發聲從「嗚、咿」小母音、3 成音量開始。</li><li>下面「什麼時候可以」的<b>飲食、Vocal、SV</b> 三列，以拆的那天為準，不是只看術後幾週。</li></ul>
    <h3 style="margin-top:14px">🦴 骨頭癒合確認</h3><div class="spl-row"><input type="date" id="boneD" value="${D.bone||''}"><span>${boneDays()==null?'回診照 X 光，醫生說骨頭長好了，就填那天':boneDays()-post>0?`還有 ${boneDays()-post} 天`:'已經確認了'}</span>${D.bone?'<button type="button" class="link-btn" id="boneX">清掉</button>':''}</div>
    <p>運動跟著它走：<b>重訓、伸展・瑜伽</b>（前彎、下犬式、趴姿、倒立）、<b>水療</b>，都要等骨頭癒合確認之後，才往右邊那一格走。</p>`;
   const i=$('#splintD');i.addEventListener('change',()=>{D.splint=i.value||'';save();location.reload();});
   const bi=$('#boneD');if(bi)bi.addEventListener('change',()=>{D.bone=bi.value||'';save();location.reload();});const bx=$('#boneX');if(bx)bx.onclick=()=>{D.bone='';save();location.reload();};
   const x=$('#splintX');if(x)x.onclick=()=>{D.splint='';save();location.reload();};})();
 
-/* 12/25：表格上的兩道關卡。飲食、唱歌、SV 跟著拆咬合板；重訓、伸展、水療跟著骨頭癒合。
+/* 12/25：表格上的兩道關卡。飲食、Vocal、SV 跟著拆咬合板；重訓、伸展、水療跟著骨頭癒合。
    日期填了：關卡前的格子上鎖（淡掉＋🔒），關卡那一格標「🦷 幾月幾號起」；還不知道：受影響的格子標「等拆咬合板」。 */
-function gateOf(r){if(['飲食','唱歌','SV'].includes(r))return {ic:'🦷',name:'拆咬合板',clr:'#B04A3A',col:splintCol(),txt:splintTxt(),cols:[2,3]};
+function gateOf(r){if(['飲食','Vocal','SV'].includes(r))return {ic:'🦷',name:'拆咬合板',clr:'#B04A3A',col:splintCol(),txt:splintTxt(),cols:[2,3]};
   if(['重訓','伸展・瑜伽','水療'].includes(r))return {ic:'🦴',name:'骨頭癒合',clr:'#4F7A45',col:boneCol(),txt:boneTxt(),cols:[3]};return null;}
 function gateCls(G,c){if(G.col>=0){if(c>=1&&c<G.col)return 'lock';if(c===G.col)return 'gate';return '';}return G.cols.includes(c)?'wait':'';}
 /* 什麼時候可以：同一條橫向時間線 */
-const CANDO_ROWS=['重訓','水療','唱歌','SV','騎車','營養品','頭髮','保養化妝','酒、咖啡','搭飛機','伸展・瑜伽','飲食'];
+const CANDO_ROWS=['重訓','水療','Vocal','SV','騎車','營養品','頭髮','保養化妝','酒、咖啡','搭飛機','伸展・瑜伽','飲食'];
 const CANDO=[
  {name:'術前',date:'現在～12/17',from:-99999,to:-1,c:[
-  '已暫停，術後再回來。','可以照常。','可以照常。多錄幾段自己唱歌、說話的聲音，術後拿來對照。','可以照常。','照常。',
+  '已暫停，術後再回來。','可以照常。','可以照常。多錄幾段自己 Vocal、說話的聲音，術後拿來對照。','可以照常。','照常。',
   '<b>手術前 1–2 週先停</b>魚油、維生素 E、銀杏、薑黃、人參這類會影響凝血的。鎂和其他保健品也先停，全部列給醫師看。',
   '<b>術前是最後機會</b>：想燙、染、剪，最晚術前一週做完，術後一兩個月都不方便。','手術當天不化妝、不擦指甲油、不戴隱形眼鏡。',
   '手術前一週不喝酒。咖啡照常，手術前一晚照醫院的禁食時間停。','術前不出國，避免感冒、延誤手術。','照常做。術前可以把常做的動作記下來，術後照階段慢慢加回來。','照常吃。手術前一晚照醫院的禁食時間停。']},
@@ -1430,12 +1443,12 @@ const CANDO_S=[
  [['m','輕度有氧'],['x','只淋浴'],['m','閉嘴輕哼'],['x','不行'],['o','可以騎'],['m','鎂・養髮'],['m','只能剪'],['m','淡妝'],['m','咖啡可以'],['m','先問醫師'],['m','頭不低於心臟'],['m','免咀嚼']],
  [['m','極輕量'],['m','溫水可以'],['m','小聲小母音'],['x','先不要'],['o','照常'],['o','繼續吃'],['o','編髮・皮膚科'],['o','練化妝'],['m','少量'],['m','短程'],['o','全部恢復・拉伸'],['m','拆後練嚼']],
  [['o','慢慢恢復'],['o','照常'],['o','慢慢恢復'],['o','短場'],['o','照常'],['o','繼續吃'],['o','照常'],['m','醫美再等'],['o','照常'],['o','可以'],['o','照常'],['o','慢慢正常']]];
-(()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[CANDO_ROWS.indexOf('唱歌'),Math.max(ni,0)];
+(()=>{const el=$('#cando'),det=$('#candoDet'),ni=CANDO.findIndex(x=>post>=x.from&&post<=x.to);let sel=[CANDO_ROWS.indexOf('Vocal'),Math.max(ni,0)];
   /* 照三殿排：媽祖殿 → 月老殿（維納斯再分健身房／保養廠／梳化間）→ 導遊 */
-  const HALLS=[['媽祖殿・Teresa','h1',[['','唱歌'],['','SV']]],['月老殿・維納斯','h2',[['健身房','伸展・瑜伽'],['健身房','重訓'],['健身房','水療'],['保養廠','營養品'],['保養廠','保養化妝'],['保養廠','酒、咖啡'],['梳化間','頭髮']]],['導遊・生活','h3',[['','飲食'],['','騎車'],['','搭飛機']]]];
+  const HALLS=[['媽祖殿・Teresa','h1',[['','Vocal'],['','SV']]],['月老殿・維納斯','h2',[['健身房','伸展・瑜伽'],['健身房','重訓'],['健身房','水療'],['保養廠','營養品'],['保養廠','保養化妝'],['保養廠','酒、咖啡'],['梳化間','頭髮']]],['導遊・生活','h3',[['','飲食'],['','騎車'],['','搭飛機']]]];
   const draw=()=>{el.innerHTML=`<thead><tr><th class="hall"></th><th class="rn"></th>${CANDO.map((x,c)=>`<th class="${c===ni?'now':''}">${x.name}<small>${x.date}</small>${splintCol()===c?`<small class="spl">🦷 拆咬合板 ${splintTxt()}</small>`:''}${boneCol()===c?`<small class="spl" style="background:#EAF2E2;color:#4F7A45">🦴 骨頭癒合 ${boneTxt()}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
     HALLS.map(([hn,hc,rows])=>rows.map(([sub,r],j)=>{const k=CANDO_ROWS.indexOf(r);return `<tr class="${hc}${j===0?' hfirst':''}">${j===0?`<th class="hall" rowspan="${rows.length}"><span>${hn}</span></th>`:''}<th class="rn">${sub?`<small>${sub}</small>`:''}${r}${gateOf(r)?`<i class="ri" title="跟著${gateOf(r).name}走">${gateOf(r).ic}</i>`:''}</th>${CANDO.map((x,c)=>{const [st,lb]=CANDO_S[c][k];const G=gateOf(r),gc=G?gateCls(G,c):'';return `<td class="${c===ni?'now':''}"><button class="${st}${sel[0]===k&&sel[1]===c?' sel':''}${(CANDO_F[c]||[]).includes(r)?' fo':''}${gc?' '+gc:''}" style="${G?'--gc:'+G.clr:''}" data-cr="${k}" data-cc="${c}">${gc==='gate'?`<i class="gt">${G.ic} ${G.txt} 起</i>`:gc==='wait'?`<i class="gt">${G.ic} 等${G.name}</i>`:''}${gc==='lock'?'🔒 ':''}${(CANDO_F[c]||[]).includes(r)?'★ ':''}${lb}</button></td>`;}).join('')}</tr>`;}).join('')).join('')+'</tbody>';
-    const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>${['飲食','唱歌','SV'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note">🦷 這一列跟著咬合板走：還沒拆之前，照前一階段；拆了以後，從最輕的開始（軟食、小聲哼），再照這張表往右走。${D.splint?'拆咬合板：'+splintTxt():'拆的日期還不知道，回診時問醫生，填在上面。'}</p>`:''}${['重訓','伸展・瑜伽','水療'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note" style="color:#3E5320;background:#EEF4E6">🦴 這一列跟著骨頭癒合走：回診照 X 光、醫生說骨頭長好之前，照前一階段。${D.bone?'骨頭癒合確認：'+boneTxt():'日期還不知道，回診確認後填在上面。'}</p>`:''}`;};
+    const [k,c]=sel;det.innerHTML=`<b>${CANDO_ROWS[k]}・${CANDO[c].name}</b> <span class="ck ${CANDO_S[c][k][0]}">${CANDO_S[c][k][1]}</span><p>${CANDO[c].c[k]}</p>${['飲食','Vocal','SV'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note">🦷 這一列跟著咬合板走：還沒拆之前，照前一階段；拆了以後，從最輕的開始（軟食、小聲哼），再照這張表往右走。${D.splint?'拆咬合板：'+splintTxt():'拆的日期還不知道，回診時問醫生，填在上面。'}</p>`:''}${['重訓','伸展・瑜伽','水療'].includes(CANDO_ROWS[k])&&c>0&&c<4?`<p class="spl-note" style="color:#3E5320;background:#EEF4E6">🦴 這一列跟著骨頭癒合走：回診照 X 光、醫生說骨頭長好之前，照前一階段。${D.bone?'骨頭癒合確認：'+boneTxt():'日期還不知道，回診確認後填在上面。'}</p>`:''}`;};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;sel=[+b.dataset.cr,+b.dataset.cc];draw();});
   draw();})();
 
@@ -1537,6 +1550,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!
 document.addEventListener('change',e=>{const id=e.target.dataset.fc;if(!id)return;const F=D.final||(D.final={c:{},add:{}});F.c=F.c||{};if(e.target.checked)F.c[id]=1;else delete F.c[id];save();renderFinal();});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-fa]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const F=D.final||(D.final={c:{},add:{}});F.add=F.add||{};(F.add[f.dataset.fa]=F.add[f.dataset.fa]||[]).push({id:'u'+uid(),t:v});save();renderFinal();const n=document.querySelector(`[data-fa="${f.dataset.fa}"] input`);if(n)n.focus();});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(!x)return;e.preventDefault();const [k,id]=x.dataset.fx.split('|');const F=D.final;F.add[k]=(F.add[k]||[]).filter(a=>a.id!==id);delete F.c[id];save();renderFinal();});
+try{foldRecover();}catch(e){}
 show((location.hash||'').slice(1)||store.get('tab','home'));
 </script>
 
