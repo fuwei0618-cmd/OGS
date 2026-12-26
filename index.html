@@ -455,11 +455,11 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 .cdo td.now{background:color-mix(in srgb,var(--olive) 10%,var(--surface))}
 .cdo td button{display:block;width:100%;min-height:40px;border:2px solid transparent;border-radius:8px;font:inherit;font-weight:700;font-size:13px;line-height:1.3;padding:4px;cursor:pointer}
 .cdo td button.sel{border-color:var(--ink)}
-details.rsec{border-bottom:1px solid var(--line);padding:2px 0}details.rsec>summary,details.rfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
-details.rsec>summary::-webkit-details-marker,details.rfold>summary::-webkit-details-marker{display:none}
-details.rsec>summary::after,details.rfold>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--surface)}
-details.rsec[open]>summary::after,details.rfold[open]>summary::after{content:'收起 ▴'}
-details.rsec>summary h2{margin:14px 0}details.rsec[open]{padding-bottom:14px}details.rfold>summary h3{margin:0}details.rfold[open]>summary{margin-bottom:8px}
+details.rbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 12px}
+details.rbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px}
+details.rbox>summary::-webkit-details-marker{display:none}
+details.rbox>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
+details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{padding-bottom:12px}details.rbox>.card{margin-top:0!important;margin-bottom:10px}
 .cdo .n,.ck.n{background:#f1e4d6;color:var(--ink)}.cdo td.past button{opacity:.55}.cdo.stg th.rn{left:0}.stg{min-width:720px}
 .cdo td button.fo{box-shadow:inset 0 0 0 2px #c9a03a}.ck.fo{background:var(--surface);color:#8a6a14;border:1.5px solid #c9a03a}
 .cdo tr:last-child th,.cdo tr:last-child td{border-bottom:0}
@@ -1355,14 +1355,13 @@ consultEl.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(
   CS.photos[sh.dataset.k].splice(+sh.dataset.pi,1);save();renderConsult();});
 renderConsult();
 
-/* 恢復頁折疊：每個大標題和守則卡都可以收起來，想看再打開；開關狀態記在這台裝置 */
-function foldRecover(){const sec=$('#recover');if(!sec||sec.dataset.folded)return;sec.dataset.folded=1;const st=store.get('ogs.fold',{});
-  const mk=(sum,nodes,key,cls)=>{const d=document.createElement('details');d.className=cls;d.dataset.fk=key;if(st[key])d.open=true;const s2=document.createElement('summary');s2.appendChild(sum);d.appendChild(s2);nodes.forEach(n=>d.appendChild(n));
-    d.addEventListener('toggle',()=>{const o=store.get('ogs.fold',{});o[key]=d.open;store.set('ogs.fold',o);});return d;};
-  sec.querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h3');if(!h)return;const key='c:'+h.textContent;const rest=[...c.childNodes].filter(n=>n!==h);c.innerHTML='';c.appendChild(mk(h,rest,key,'rfold'));});
-  const kids=[...sec.children];let i=0;const out=[];
-  while(i<kids.length){const k=kids[i];if(k.tagName==='H2'){const g=[];i++;while(i<kids.length&&kids[i].tagName!=='H2'){g.push(kids[i]);i++;}out.push(mk(k,g,'h:'+(k.childNodes[0].textContent||'').trim(),'rsec'));}else{out.push(k);i++;}}
-  out.forEach(n=>sec.appendChild(n));}
+/* 恢復頁折疊：「什麼時候可以」下面的說明框＋三張守則卡，收進同一個折疊盒；點表格格子會自動打開 */
+function foldRecover(){const det=$('#candoDet');if(!det||det.closest('.rbox'))return;
+  const nodes=[det];let n=det.nextElementSibling;while(n&&n.tagName!=='H2'){nodes.push(n);n=n.nextElementSibling;}
+  const d=document.createElement('details');d.className='rbox';d.open=!!store.get('ogs.foldRules',false);
+  d.innerHTML='<summary><b>格子說明・Vocal、重訓、營養品守則</b></summary>';det.parentNode.insertBefore(d,det);nodes.forEach(x=>d.appendChild(x));
+  d.addEventListener('toggle',()=>store.set('ogs.foldRules',d.open));
+  $('#cando').addEventListener('click',e=>{if(e.target.closest('button'))d.open=true;});}
 /* ---------- 恢復階段 ---------- */
 const stages=[
   {name:'術後當天',move:'躺著休息，下床上廁所要有人扶。',from:0,to:0,place:'醫院',body:'麻醉退後開始脹痛，雙頰快速腫脹，口內有血水，大多只能靠眼神或打字溝通。',care:'嚴格冰敷、半坐臥休息（三角靠枕）、穿前開式睡衣，避免嘴巴張太大。',food:'禁食或少量開水，依醫囑。',stuff:'冰敷袋、頭套、靠枕、看護墊、針筒、漱口水、衣物',budget:'約 $4,300–8,300（第一階段總備品）'},
