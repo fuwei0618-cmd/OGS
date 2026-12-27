@@ -1031,8 +1031,8 @@ function startDual(){
     <div class="acts"><button data-x>先不要</button><button class="pri" id="dgo">設定好了，打開 2Camera</button></div>`,(box,close)=>{box.querySelector('#dgo').onclick=()=>{store.set('ogs.dualOk',true);close();go();};});}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const pd=store.get('ogs.dualPending',null);if(!pd)return;
   store.set('ogs.dualPending',null);if(Date.now()-pd.at>3600e3)return;
-  const box=document.querySelector('.dlg .box');if(!box||!window.__recEdit||box.querySelector('.dualin')){toast('雙鏡頭影片在相簿裡，打開紀錄用「從相簿選」加進來');return;}
-  const shots=box.querySelector('.shots');if(!shots)return;const l=document.createElement('label');l.className='dualin';l.innerHTML='📸 點這裡，選剛拍的雙鏡頭影片<input type="file" accept="video/*" multiple>';
+  const box=document.querySelector('.dlg .box');if(!box||!window.__recEdit||box.querySelector('.dualin')){toast('雙鏡頭拍的在相簿裡，打開紀錄用「從相簿選」加進來');return;}
+  const shots=box.querySelector('.shots');if(!shots)return;const l=document.createElement('label');l.className='dualin';l.innerHTML='📸 點這裡，選剛拍的雙鏡頭照片或影片<input type="file" accept="image/*,video/*" multiple>';
   shots.parentNode.insertBefore(l,shots);l.scrollIntoView({block:'center'});l.querySelector('input').addEventListener('change',()=>setTimeout(()=>l.remove(),50));});
 async function addPhoto(file){const id=uid(),b=await shrink(file);await IDB.put(id,b);const up=store.get('ogs.pending',[]);up.push(id);store.set('ogs.pending',up);uploadPending();return id;}
 let uploading=false;
