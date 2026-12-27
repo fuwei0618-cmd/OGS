@@ -1192,8 +1192,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-rm],.rp'))retur
 /* ---------- 對話框 ---------- */
 function dialog(html,bind){const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div class="box" role="dialog">${html}</div>`;document.body.appendChild(w);
   const close=()=>{w.remove();window.__recEdit=null;};w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
-function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"><button data-t="teeth"><b>齒列照</b><span>六個固定角度</span></button><button data-t="daily"><b>每日紀錄</b><span>疼痛、腫脹、飲食</span></button><button data-t="note"><b>筆記</b><span>回診、想法、照片</span></button><button data-t="item"><b>物品</b><span>在用或要買的東西</span></button></div><div class="acts"><button data-x>取消</button></div>`,
-  (box,close)=>box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{close();const t=b.dataset.t;t==='item'?itemDialog(null):recDialog(null,t);}));}
+function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"><button data-t="teeth"><b>齒列照</b><span>六個固定角度</span></button><button data-t="daily"><b>每日紀錄</b><span>疼痛、腫脹、飲食</span></button><button data-t="note"><b>筆記</b><span>回診、想法、照片</span></button><button data-t="item"><b>物品</b><span>在用或要買的東西</span></button><button data-t="paste" style="grid-column:1/-1"><b>🔗 貼上連結</b><span>把 Claude 給的筆記連結加進來</span></button></div><div class="acts"><button data-x>取消</button></div>`,
+  (box,close)=>box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{close();const t=b.dataset.t;t==='item'?itemDialog(null):t==='paste'?pasteNote():recDialog(null,t);}));}
 /* 幾點幾分：新的預設現在；舊的沒填過，用建立時間（同一天才算） */
 const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 const recTime=r=>{if(r.time)return r.time;if(!r.at)return '';const d=new Date(r.at);const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return ds===r.date?hhmm(d):'';};
@@ -1690,10 +1690,13 @@ document.addEventListener('change',e=>{const id=e.target.dataset.fc;if(!id)retur
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-fa]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const F=D.final||(D.final={c:{},add:{}});F.add=F.add||{};(F.add[f.dataset.fa]=F.add[f.dataset.fa]||[]).push({id:'u'+uid(),t:v});save();renderFinal();const n=document.querySelector(`[data-fa="${f.dataset.fa}"] input`);if(n)n.focus();});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(!x)return;e.preventDefault();const [k,id]=x.dataset.fx.split('|');const F=D.final;F.add[k]=(F.add[k]||[]).filter(a=>a.id!==id);delete F.c[id];save();renderFinal();});
 try{foldRecover();}catch(e){}
-/* 12/27：#note=… 匯入一筆筆記（私人內容不放程式碼，只走連結，存進 OneDrive） */
-(function(){const m=(location.hash||'').match(/^#note=([\w-]+)/);if(!m)return;try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
-  if(!D.records.some(x=>x.id===j.id)){D.records.push({id:j.id,type:'note',date:j.date||todayStr(),time:j.time||'',title:j.title||'',text:j.text||'',photos:[],videos:[],at:Date.now()});save();toast('加進紀錄了：'+(j.title||'筆記'));}else toast('這筆已經在紀錄裡了');}catch(e){toast('連結讀不出來');}
-  history.replaceState(null,'',location.pathname);store.set('tab','log');})();
+/* 12/27：#note=… 匯入一筆筆記（私人內容不放程式碼，只走連結，存進 OneDrive）；主畫面 App 用「＋ › 貼上連結」 */
+function importNote(str){const m=(str||'').match(/#note=([\w-]+)/);if(!m)return false;try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+  if(!D.records.some(x=>x.id===j.id)){D.records.push({id:j.id,type:'note',date:j.date||todayStr(),time:j.time||'',title:j.title||'',text:j.text||'',photos:[],videos:[],at:Date.now()});save();toast('加進紀錄了：'+(j.title||'筆記'));}else toast('這筆已經在紀錄裡了');return true;}catch(e){toast('連結讀不出來');return true;}}
+function pasteNote(){dialog(`<h3>貼上連結</h3><p style="margin:0 0 8px;font-size:14px;color:var(--muted)">在對話裡長按連結 › 拷貝連結，再貼到這裡。</p><textarea id="f-paste" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px"></textarea><div class="acts"><button data-x>取消</button><button class="pri" data-ok>加進紀錄</button></div>`,
+  (box,close)=>{const ta=box.querySelector('#f-paste');if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(/#note=/.test(t)&&!ta.value)ta.value=t;}).catch(()=>{});
+    box.querySelector('[data-ok]').onclick=()=>{if(!importNote(ta.value)){toast('這不是筆記連結');return;}close();renderLog();};});}
+if(/^#note=/.test(location.hash||'')){importNote(location.hash);history.replaceState(null,'',location.pathname);store.set('tab','log');}
 show((location.hash||'').slice(1)||store.get('tab','home'));
 </script>
 
