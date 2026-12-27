@@ -1100,7 +1100,7 @@ if(diff>1)c.innerHTML=`<div class="label">距離手術還有</div><div class="nu
 else if(diff===1)c.innerHTML=`<div class="label">明天就是手術日</div><div class="num">D-1</div><div class="sub">今天住院。記得聽護理師宣布禁食禁水的時間。</div>`;
 else if(diff===0)c.innerHTML=`<div class="label">今天</div><div class="num">手術日</div><div class="sub">加油，醒來就是新的開始。</div>`;
 else c.innerHTML=`<div class="label">術後第</div><div class="num">${post}<small>天</small></div><div class="sub">到「恢復」頁看這個階段要注意什麼。</div>`;
-const ms=[[2026,10,5,'白醫師討論','帶 Mood Board 照片'],[2026,11,9,'羅醫師回診','牙模、照相、3D 模擬、麻醉問診、抽血、登記住院'],[2026,12,14,'臉型討論','跟醫師討論模擬圖，帶看診簡報'],[2026,12,10,'貓咪託管','12/10（四）或 12/11（五）；記得通知打掃阿姨'],[2026,12,17,'住院',''],[2026,12,18,'手術','',true],[2026,12,20,'出院','到哥哥家休養'],[2026,12,21,'術後第一次回診','白醫師'],[2027,1,2,'術後兩週回診','羅醫師、白醫師都有'],[null,30,null,'術後一個月回診','可以騎車'],[null,42,null,'6～8 週回診','確認骨頭癒合；問咬合板什麼時候拆']].concat(D.splint?[[+D.splint.slice(0,4),+D.splint.slice(5,7),+D.splint.slice(8,10),'🦷 拆咬合板','飲食和發聲從這天重新算',true]]:[]).sort((a,b)=>(a[0]?Date.UTC(a[0],a[1]-1,a[2]):surgery+a[1]*DAY)-(b[0]?Date.UTC(b[0],b[1]-1,b[2]):surgery+b[1]*DAY));
+const ms=[[2026,10,5,'白醫師討論','帶 Mood Board 照片'],[2026,11,9,'羅醫師回診','牙模、照相、3D 模擬、麻醉問診、抽血、登記住院'],[2026,12,14,'臉型討論','跟醫師討論模擬圖，帶看診簡報'],[2026,12,10,'貓咪託管','12/10（四）或 12/11（五）；記得通知打掃阿姨'],[2026,12,17,'住院',''],[2026,12,18,'手術','',true],[2026,12,20,'出院','到哥哥家休養'],[2026,12,21,'術後第一次回診','白醫師'],[2027,1,2,'術後兩週回診・回家住','羅醫師、白醫師都有；看完直接回家，先整理床和走道'],[null,30,null,'術後一個月回診','可以騎車'],[null,42,null,'6～8 週回診','確認骨頭癒合；問咬合板什麼時候拆']].concat(D.splint?[[+D.splint.slice(0,4),+D.splint.slice(5,7),+D.splint.slice(8,10),'🦷 拆咬合板','飲食和發聲從這天重新算',true]]:[]).sort((a,b)=>(a[0]?Date.UTC(a[0],a[1]-1,a[2]):surgery+a[1]*DAY)-(b[0]?Date.UTC(b[0],b[1]-1,b[2]):surgery+b[1]*DAY));
 /* 回診要問的問題掛在時間線上：點那一天展開，打勾、寫醫師怎麼說 */
 const msOpen=new Set();
 function renderMS(){const VQ=D.visitQ||{};
@@ -1690,6 +1690,10 @@ document.addEventListener('change',e=>{const id=e.target.dataset.fc;if(!id)retur
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-fa]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const F=D.final||(D.final={c:{},add:{}});F.add=F.add||{};(F.add[f.dataset.fa]=F.add[f.dataset.fa]||[]).push({id:'u'+uid(),t:v});save();renderFinal();const n=document.querySelector(`[data-fa="${f.dataset.fa}"] input`);if(n)n.focus();});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(!x)return;e.preventDefault();const [k,id]=x.dataset.fx.split('|');const F=D.final;F.add[k]=(F.add[k]||[]).filter(a=>a.id!==id);delete F.c[id];save();renderFinal();});
 try{foldRecover();}catch(e){}
+/* 12/27：#note=… 匯入一筆筆記（私人內容不放程式碼，只走連結，存進 OneDrive） */
+(function(){const m=(location.hash||'').match(/^#note=([\w-]+)/);if(!m)return;try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+  if(!D.records.some(x=>x.id===j.id)){D.records.push({id:j.id,type:'note',date:j.date||todayStr(),time:j.time||'',title:j.title||'',text:j.text||'',photos:[],videos:[],at:Date.now()});save();toast('加進紀錄了：'+(j.title||'筆記'));}else toast('這筆已經在紀錄裡了');}catch(e){toast('連結讀不出來');}
+  history.replaceState(null,'',location.pathname);store.set('tab','log');})();
 show((location.hash||'').slice(1)||store.get('tab','home'));
 </script>
 
