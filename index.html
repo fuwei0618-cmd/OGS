@@ -939,6 +939,14 @@ if(D.bagV<40){D.visitQ=D.visitQ||{};const k=D.visitQ['術後兩週回診・回�
    ['現在骨頭位置和比例，符合術前設計嗎','如果有落差，是腫脹造成的，還是骨頭本身'],
    ['面中和下巴腫得不一樣，正常嗎？多久會比較平均','我第 11 天覺得兩邊比例差很多；大概幾個月可以判斷最後臉型'],
    ['每天焦慮、睡不好，可以開助眠藥或轉身心科嗎','跟目前吃的藥會不會衝突']].forEach(([t,n])=>{if(!L.some(x=>x.t===t))L.push({t,n,done:false,ans:''});});D.bagV=40;save();}
+if(D.bagV<41){const VQ=D.visitQ||{};const k=VQ['術後兩週回診・回家住']?'術後兩週回診・回家住':'術後兩週回診';const L=VQ[k]||[];
+  const rm=['下巴是不是切太多？有沒有預留反彈量','現在骨頭位置和比例，符合術前設計嗎','面中和下巴腫得不一樣，正常嗎？多久會比較平均','每天焦慮、睡不好，可以開助眠藥或轉身心科嗎'];
+  const keep=L.filter(x=>!rm.includes(x.t));
+  [['可以看一下術後的 X 光嗎？想了解下巴移動的幅度','順便問：之後會不會有一點回彈，設計時有先考慮進去嗎'],
+   ['目前恢復的狀況，跟術前模擬的方向一樣嗎','我自己看不太出來，想聽醫師說說看'],
+   ['面中和下巴腫的程度好像不太一樣，這是正常的嗎','大概多久會比較平均、看得出之後的樣子'],
+   ['之後戴牙套矯正的時候，還有微調下巴前後的空間嗎','如果覺得下巴有一點點往內，矯正能幫上忙嗎']].forEach(([t,n])=>{if(!keep.some(x=>x.t===t))keep.push({t,n,done:false,ans:''});});
+  if(VQ[k])VQ[k]=keep;D.bagV=41;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
