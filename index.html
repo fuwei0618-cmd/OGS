@@ -947,6 +947,10 @@ if(D.bagV<41){const VQ=D.visitQ||{};const k=VQ['術後兩週回診・回家住']
    ['面中和下巴腫的程度好像不太一樣，這是正常的嗎','大概多久會比較平均、看得出之後的樣子'],
    ['之後戴牙套矯正的時候，還有微調下巴前後的空間嗎','如果覺得下巴有一點點往內，矯正能幫上忙嗎']].forEach(([t,n])=>{if(!keep.some(x=>x.t===t))keep.push({t,n,done:false,ans:''});});
   if(VQ[k])VQ[k]=keep;D.bagV=41;save();}
+if(D.bagV<42){const VQ=D.visitQ||{};const k=VQ['術後兩週回診・回家住']?'術後兩週回診・回家住':'術後兩週回診';const L=VQ[k]||[];
+  const q1=L.find(x=>x.t==='可以看一下術後的 X 光嗎？想了解下巴移動的幅度');if(q1){q1.t='上次照的 X 光，位置都在預期內嗎';q1.n='我自己看覺得正常；想順便問之後會不會有一點回彈';}
+  const t='上排牙齒和上唇好像比較往前，之後會再收一點嗎';if(!L.some(x=>x.t===t))L.push({t,n:'想了解鼻子和嘴唇的角度，消腫後大概會是什麼樣子；矯正時門牙的角度還能調整嗎',done:false,ans:''});
+  if(VQ[k])VQ[k]=L;D.bagV=42;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
