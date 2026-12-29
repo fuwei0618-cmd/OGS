@@ -934,6 +934,11 @@ if(D.bagV<37){const d=dietOf(3);if(d&&d.rows){['湯包','布丁'].forEach(n=>{co
 if(D.bagV<38){D.stockLog=D.stockLog||[{d:'術前',k:'買',it:{'含氫水':30}},{d:'2026-12-21',k:'補',it:{'堅果飲':null,'優格':null,'冰淇淋':null}},{d:'2026-12-26',k:'剩',it:{'安素':10,'高蛋白':7,'含氫水':13}},{d:'2026-12-26',k:'補',it:{'鮮奶':1,'布丁':3,'湯包':6,'高湯粥':1,'玉米濃湯':12}}];D.bagV=38;save();}
 if(D.bagV<39){const d=dietOf(3);if(d&&d.rows){const add=(t,o)=>{let r=d.rows.find(x=>x.t===t);if(!r){r={t,v:d.cols.map(()=>0)};d.rows.push(r);}r.v=d.cols.map((_,i)=>i===0?1:r.v[i]||0);Object.assign(r,o);};add('堅果飲',{to:'2026-12-26'});add('鮮奶',{from:'2026-12-27'});}
   const e=(D.stockLog||[]).find(x=>x.d==='2026-12-26'&&x.k==='剩');if(e&&e.it['堅果飲']==null)e.it['堅果飲']=1;D.bagV=39;save();}
+if(D.bagV<40){D.visitQ=D.visitQ||{};const k=D.visitQ['術後兩週回診・回家住']?'術後兩週回診・回家住':'術後兩週回診';const L=D.visitQ[k]=D.visitQ[k]||[];
+  [['下巴是不是切太多？有沒有預留反彈量','請醫師拿術後 X 光、3D 模擬圖對照給我看：設計移多少、實際移多少、預期會反彈多少'],
+   ['現在骨頭位置和比例，符合術前設計嗎','如果有落差，是腫脹造成的，還是骨頭本身'],
+   ['面中和下巴腫得不一樣，正常嗎？多久會比較平均','我第 11 天覺得兩邊比例差很多；大概幾個月可以判斷最後臉型'],
+   ['每天焦慮、睡不好，可以開助眠藥或轉身心科嗎','跟目前吃的藥會不會衝突']].forEach(([t,n])=>{if(!L.some(x=>x.t===t))L.push({t,n,done:false,ans:''});});D.bagV=40;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
