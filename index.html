@@ -1208,7 +1208,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-rm],.rp'))retur
 
 /* ---------- 對話框 ---------- */
 function dialog(html,bind){const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div class="box" role="dialog">${html}</div>`;document.body.appendChild(w);
-  const close=()=>{w.remove();window.__recEdit=null;};w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))close();});bind(w.querySelector('.box'),close);}
+  const close=()=>{w.remove();window.__recEdit=null;};w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){const b=w.querySelector('.box');if(b.__leave){if(e.target===w)return;/* 寫紀錄時點到外面不會關掉 */if(!b.__leave())return;}close();}});bind(w.querySelector('.box'),close);}
 function typePicker(){dialog(`<h3>新增</h3><div class="quick" style="margin:0"><button data-t="teeth"><b>齒列照</b><span>六個固定角度</span></button><button data-t="daily"><b>每日紀錄</b><span>疼痛、腫脹、飲食</span></button><button data-t="note"><b>筆記</b><span>回診、想法、照片</span></button><button data-t="item"><b>物品</b><span>在用或要買的東西</span></button><button data-t="paste" style="grid-column:1/-1"><b>🔗 貼上連結</b><span>把 Claude 給的筆記連結加進來</span></button></div><div class="acts"><button data-x>取消</button></div>`,
   (box,close)=>box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{close();const t=b.dataset.t;t==='item'?itemDialog(null):t==='paste'?pasteNote():recDialog(null,t);}));}
 /* 幾點幾分：新的預設現在；舊的沒填過，用建立時間（同一天才算） */
@@ -1226,8 +1226,8 @@ function recView(r){if(!r)return;window.__recEdit=null;
     ${ph.length+vd.length?`<div class="shots rvshots">${ph.join('')}${vd.join('')}</div>`:''}
     <div class="acts"><button data-x>關閉</button><button class="pri" data-edit>修改</button></div></div>`,
   (box,close)=>{paint(box);box.querySelector('[data-edit]').onclick=()=>{close();recDialog(r);};});}
-function recDialog(r,type){
-  const isNew=!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
+function recDialog(r,type,asNew,fromDraft){
+  const isNew=asNew!=null?asNew:!r;r=r?JSON.parse(JSON.stringify(r)):{id:uid(),type,date:todayStr(),time:hhmm(new Date()),photos:type==='teeth'?{}:[],at:Date.now()};
   if(r.type!=='teeth'&&!r.videos)r.videos=[];window.__recEdit=r;
   const shotsH=()=>r.type==='teeth'?ANGLES.map(a=>teethShot(r,a)).join('')
     :`${(r.photos||[]).map((m,i)=>`<div class="shot has" data-m="${m}" data-pi="${i}"><button type="button" class="rm" data-rm aria-label="拿掉這張">✕</button></div>`).join('')}${(r.videos||[]).map(vTile).join('')}<button type="button" class="shot" data-cam>📷<br>拍照・錄影<br>（可連拍、倒數）</button><button type="button" class="shot" data-dual>📸<br>雙鏡頭<br>（前後同時拍）</button><label class="shot" data-add><input type="file" accept="image/*,video/*" multiple>🖼<br>從相簿選</label>`;
@@ -1255,13 +1255,19 @@ function recDialog(r,type){
       openCam(async b=>{r.photos.push(await addPhoto(b));redrawShots();},async b=>{try{r.videos.push(await addVideo(b));}catch(err){toast('這支影片存不進來');}redrawShots();});});
     box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();if(!rmSure(b))return;const vt=b.closest('[data-vid]');if(vt)r.videos.splice(+vt.dataset.vi,1);else r.photos.splice(+b.closest('[data-pi]').dataset.pi,1);redrawShots();});
     paint(box);
-    box.querySelector('[data-ok]').onclick=()=>{
-      const v=id=>{const el=box.querySelector(id);return el?el.value.trim():undefined};
+    const collect=()=>{const v=id=>{const el=box.querySelector(id);return el?el.value.trim():undefined};
       r.date=v('#f-date')||todayStr();r.time=v('#f-time')||'';if(r.type==='daily'){r.pain=+v('#f-pain');r.weight=v('#f-weight');r.swell=v('#f-swell');r.food=v('#f-food');}
-      if(r.type==='note')r.title=v('#f-title');r.text=v('#f-text')||'';
-      const i=D.records.findIndex(x=>x.id===r.id);if(i>=0)D.records[i]=r;else D.records.push(r);save();close();toast('存好了');renderLog();
-    };
-    const d=box.querySelector('[data-del]');if(d)d.onclick=()=>{if(!confirm('確定刪除這筆紀錄？'))return;D.records=D.records.filter(x=>x.id!==r.id);save();close();renderLog();};
+      if(r.type==='note')r.title=v('#f-title');r.text=v('#f-text')||'';};
+    /* 自動暫存：每打一個字就先存一份草稿，App 被關掉也不會不見 */
+    const snap0=fromDraft?"":JSON.stringify(r);let dirty=!!fromDraft;
+    const keep=()=>{collect();dirty=JSON.stringify(r)!==snap0;if(dirty)store.set('draft',{r,isNew,ts:Date.now()});};
+    let kt;box.addEventListener('input',()=>{clearTimeout(kt);kt=setTimeout(keep,300);});box.addEventListener('change',()=>setTimeout(keep,50));
+    const hid=()=>{if(document.visibilityState==='hidden'&&box.isConnected)keep();};document.addEventListener('visibilitychange',hid);window.addEventListener('pagehide',hid);
+    const commit=(msg)=>{collect();const i=D.records.findIndex(x=>x.id===r.id);if(i>=0)D.records[i]=r;else D.records.push(r);save();store.set('draft',null);document.removeEventListener('visibilitychange',hid);close();toast(msg||'存好了');renderLog();};
+    box.__leave=()=>{keep();if(!dirty){store.set('draft',null);return true;}
+      if(confirm('剛剛寫的還沒存。\n按「確定」存起來，按「取消」就不要了。')){commit('幫你存好了');return false;}store.set('draft',null);return true;};
+    box.querySelector('[data-ok]').onclick=()=>commit();
+    const d=box.querySelector('[data-del]');if(d)d.onclick=()=>{if(!confirm('確定刪除這筆紀錄？'))return;D.records=D.records.filter(x=>x.id!==r.id);save();store.set('draft',null);close();renderLog();};
   });
 }
 
@@ -1640,6 +1646,12 @@ $('#sccats').addEventListener('click',e=>{const b=e.target.closest('[data-scat]'
 renderScenes();
 /* ---------- 新增（右下＋）、分頁、備份 ---------- */
 document.addEventListener('click',e=>{const n=e.target.closest('[data-new]');if(n)recDialog(null,n.dataset.new);});
+/* 上次沒存的草稿：打開時問要不要接著寫 */
+setTimeout(()=>{const d=store.get('draft',null);if(!d||!d.r)return;if(Date.now()-d.ts>14*864e5){store.set('draft',null);return;}
+  const t=new Date(d.ts),when=(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  const pv=esc(((d.r.title?d.r.title+'：':'')+(d.r.text||d.r.food||'')).slice(0,60));
+  dialog(`<h3>有一筆還沒存的紀錄</h3><p class="lede">${when} 寫到一半的${TYPES[d.r.type]||'紀錄'}${pv?`：<br>「${pv}${pv.length>=60?'⋯':''}」`:''}</p><div class="acts"><button data-ddrop>不要了</button><button class="pri" data-dgo>接著寫</button></div>`,
+    (box,close)=>{box.querySelector('[data-dgo]').onclick=()=>{close();recDialog(d.r,d.r.type,d.isNew,true);};box.querySelector('[data-ddrop]').onclick=()=>{if(!confirm('確定不要這筆？'))return;store.set('draft',null);close();};});},900);
 $('#fab').onclick=()=>{const t=store.get('tab','home');t==='items'?itemDialog(null):t==='log'?typePicker():typePicker();};
 $('#backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({ogs:D,checks:checked},null,2)],{type:'application/json'}));a.download=`正顎手冊備份-${todayStr()}.json`;a.click();};
 const tabs=['home','log','items','recover','talk','final'];
