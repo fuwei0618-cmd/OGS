@@ -22,7 +22,8 @@
 .cs>summary::-webkit-details-marker{display:none}
 .cs>summary b{font-size:16px;flex:1}
 .cs>summary .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.cs>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.ico{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}.ic-back{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2012H5M11%205l-7%207%207%207%27/%3E%3C/svg%3E")}.ic-fwd{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14M13%205l7%207-7%207%27/%3E%3C/svg%3E")}.ic-down{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E")}.ic-right{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%206l6%206-6%206%27/%3E%3C/svg%3E")}.ic-left{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M15%206l-6%206%206%206%27/%3E%3C/svg%3E")}.ic-export{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2015V4M7%208.5L12%204l5%204.5M5%2014v4.5A1.5%201.5%200%20006.5%2020h11a1.5%201.5%200%20001.5-1.5V14%27/%3E%3C/svg%3E")}
+.cs>summary::after{content:"";display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E") center/contain no-repeat;color:var(--muted);transition:transform .2s}
 .cs[open]>summary::after{transform:rotate(180deg)}
 .cs .in{padding:0 14px 14px;display:grid;gap:12px}
 .cs .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -106,7 +107,7 @@ body.wide .wrap{max-width:min(1240px,100%)}
 .trow:last-child{border-bottom:0}.trow .cb{display:grid;place-items:center;padding-top:2px}.trow .cb input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
 .trow .nm{cursor:pointer;font-size:14px;line-height:1.5}.trow .nm small{display:block;color:var(--muted);font-size:12px;white-space:pre-line}
 .trow.have .nm b{color:var(--muted);text-decoration:line-through}
-.cltype summary{cursor:pointer;list-style:none}.cltype summary::-webkit-details-marker{display:none}.cltype summary .csub span::after{content:' ▾'}
+.cltype summary{cursor:pointer;list-style:none}.cltype summary::-webkit-details-marker{display:none}.cltype summary .csub span::after{content:'';display:inline-block;width:.9em;height:.9em;margin-left:3px;vertical-align:-.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209l6%206%206-6%27/%3E%3C/svg%3E") center/contain no-repeat}
 .csteps{margin:0;padding:8px 14px 8px 34px;font-size:13px;line-height:1.6;color:var(--ink);background:var(--bg);border-bottom:1px solid var(--line)}
 .trow .cpy{font:inherit;font-size:12px;font-weight:700;color:var(--clay-ink);background:var(--surface);border:1px solid var(--clay);border-radius:999px;padding:1px 10px;margin-left:8px;cursor:pointer}
 .trow .wait{font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px}
@@ -162,7 +163,7 @@ p{margin:0 0 8px}
 section.tab{padding-top:8px}
 .fgo{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:12px 16px;border:0;border-radius:14px;background:var(--olive);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .fgo b{font:700 17px var(--display)}.fgo span{flex:1;font-size:13px;opacity:.85}.fgo i{font-style:normal;font-weight:700;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:13px}
-.fgo i::after{content:' ›'}
+.fgo i::after{content:'';display:inline-block;width:.95em;height:.95em;margin-left:3px;vertical-align:-.12em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%206l6%206-6%206%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%206l6%206-6%206%27/%3E%3C/svg%3E") center/contain no-repeat}
 .fhd{display:flex;align-items:baseline;justify-content:space-between}.fhd h2{margin:0}
 .fback{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
 .fgrid{margin-top:8px}
@@ -218,7 +219,7 @@ section.tab{padding-top:8px}
 .mshd{cursor:pointer;position:relative;padding-right:96px}.msq{position:absolute;right:0;top:0;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px;font:inherit;font-size:12.5px;color:var(--olive);font-weight:700;cursor:pointer;white-space:nowrap}
 .msq.none{color:var(--muted);font-weight:400;opacity:.7}
 .vq{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.orph.sel{outline:3px solid var(--olive);outline-offset:-3px}.spns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.spn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}.spn i{font-style:normal;font-size:13px}.spn.spa{padding:5px 10px;color:var(--muted);border-style:dashed}
+.orph.sel{outline:3px solid var(--olive);outline-offset:-3px}.spns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.spn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}.spn i{font-style:normal;font-size:14px}.spn.spa{padding:5px 10px;color:var(--muted);border-style:dashed}
 .linkish{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .vqi{padding:8px 12px;border-bottom:1px solid var(--line)}.vqi label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .vqi input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:var(--olive)}.vqi span{flex:1;font-size:14.5px;color:var(--ink)}.vqi span small{display:block;font-size:12.5px;color:var(--muted)}
@@ -466,7 +467,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 details.rbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 12px}
 details.rbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px}
 details.rbox>summary::-webkit-details-marker{display:none}
-details.rbox>summary::after{content:'展開 ▾';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
+details.rbox>summary::after{content:'展開';flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
 details.rbox[open]>summary::after{content:'收起 ▴'}details.rbox[open]{padding-bottom:12px}details.rbox>.card{margin-top:0!important;margin-bottom:10px}
 .cdo .mn{background:#fff;color:var(--olive);border:1.5px dashed var(--olive)!important}.cdo .mn.empty{color:var(--muted);border-color:var(--line)!important;font-weight:500}.cdo .mn.sel{border-style:solid!important;border-color:var(--ink)!important}
 .dtw{overflow-x:auto}.dtab{border-collapse:separate;border-spacing:2px;min-width:0;width:auto;font-size:12px}
@@ -536,11 +537,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}@media(max
 <body>
 
 <div class="wrap">
-  <header class="top"><a class="back" id="back" href="https://fuwei0618-cmd.github.io/Entry/map/">← Origina</a><h1 class="mid">正顎手冊</h1><span id="today"></span></header>
+  <header class="top"><a class="back" id="back" href="https://fuwei0618-cmd.github.io/Entry/map/"><i class="ico ic-back"></i> Origina</a><h1 class="mid">正顎手冊</h1><span id="today"></span></header>
 
   <!-- 首頁 -->
   <section class="tab" id="final" hidden>
-    <div class="fhd"><h2>最後確認</h2><button class="fback" data-go="home">← 首頁</button></div>
+    <div class="fhd"><h2>最後確認</h2><button class="fback" data-go="home"><i class="ico ic-back"></i> 首頁</button></div>
     <p class="lede">照路線排：明早先去醫院 → 回家 → 哥哥家收尾。打勾會同步到每台裝置（右下角雲朵要登入）。</p>
     <div class="fgrid" id="fgrid"></div>
   </section>
@@ -694,7 +695,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}@media(max
     <label class="fld">其他想記的<textarea id="me-note" data-me="note"></textarea></label>
     <h2>看診討論</h2>
     <p class="lede">11/9 羅醫師看診時打開這裡。每個主題有「我想要／我不要」、要問的問題、參考數字，問完把醫師的回答記在下面。</p>
-    <a class="card" href="briefing/" style="display:block;text-decoration:none;color:inherit;margin-bottom:10px;border-color:var(--clay)"><b>打開圖文看診簡報 →</b><br><span class="lede">用我自己的照片看 E 線、鼻唇角、下庭、笑線，和五個修圖版本的比較。只有我登入 Claude 才看得到。</span></a>
+    <a class="card" href="briefing/" style="display:block;text-decoration:none;color:inherit;margin-bottom:10px;border-color:var(--clay)"><b>打開圖文看診簡報 <i class="ico ic-fwd"></i></b><br><span class="lede">用我自己的照片看 E 線、鼻唇角、下庭、笑線，和五個修圖版本的比較。只有我登入 Claude 才看得到。</span></a>
     <div class="card cs-goal">
       <div class="cs-k">一句話講我要的</div>
       <p>下巴突出的部分往後退，側臉變成<b>直面型</b>；鼻子下面不凹，下巴保留長度，下顎線俐落。</p>
@@ -1149,7 +1150,7 @@ const TYPES={teeth:'齒列照',daily:'每日紀錄',note:'筆記'};
 let logF='all',cmp=false;
 const dense=diff<=7&&post<=30;
 function renderLog(){
-  $('#pins').innerHTML=`<div class="spns">${(D.pins||[]).map((x,i)=>`<a class="spn" href="${esc(x.u)}" target="_blank" rel="noopener" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</a>`).join('')}<button class="spn" data-export><i>⤴︎</i>匯出</button><button class="spn spa" data-pinadd aria-label="加一個">＋</button></div>`;
+  $('#pins').innerHTML=`<div class="spns">${(D.pins||[]).map((x,i)=>`<a class="spn" href="${esc(x.u)}" target="_blank" rel="noopener" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</a>`).join('')}<button class="spn" data-export><i class="ico ic-export"></i>匯出</button><button class="spn spa" data-pinadd aria-label="加一個">＋</button></div>`;
   $('#dense').innerHTML=false&&dense?(()=>{const done=D.records.some(r=>r.type==='daily'&&r.date===todayStr());return `<div class="banner"><span>密集紀錄期（術前一週到術後一個月）：${done?'今天記好了 ✓':'今天還沒記'}</span><button data-new="daily">${done?'再記一筆':'記今天'}</button></div>`;})():'';
   $('#logchips').innerHTML=[['all','全部'],['teeth','齒列照'],['daily','每日紀錄'],['note','筆記']].map(([k,t])=>`<button data-lf="${k}" aria-pressed="${logF===k&&!cmp}">${t}</button>`).join('')+`<button data-cmp aria-pressed="${cmp}">前後比較</button>`;
   const L=D.records.filter(r=>logF==='all'||r.type===logF).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(recTime(b)||'').localeCompare(recTime(a)||'')||(b.at||0)-(a.at||0));
@@ -1186,7 +1187,7 @@ function teethShot(r,a){const m=r.photos[a];return m?`<div class="shot has" data
 function rmSure(b){if(b.classList.contains('sure'))return true;b.classList.add('sure');b.textContent='再點一次拿掉';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},2500);return false;}
 async function viewPhotos(ids,i){
   const w=document.createElement('div');w.className='pv';
-  w.innerHTML=`<div class="sc"><img alt="照片"></div><button class="pvx" aria-label="關閉">✕</button><button class="pvp" aria-label="上一張">‹</button><button class="pvn" aria-label="下一張">›</button><button class="pvs">轉傳／存到相簿</button><div class="pvc"></div><div class="pvh">兩指張開放大，點兩下放大／縮回</div>`;
+  w.innerHTML=`<div class="sc"><img alt="照片"></div><button class="pvx" aria-label="關閉">✕</button><button class="pvp" aria-label="上一張"><i class="ico ic-left"></i></button><button class="pvn" aria-label="下一張"><i class="ico ic-right"></i></button><button class="pvs">轉傳／存到相簿</button><div class="pvc"></div><div class="pvh">兩指張開放大，點兩下放大／縮回</div>`;
   document.body.appendChild(w);const sc=w.querySelector('.sc'),img=w.querySelector('img');let s=1,base=0;
   const reset=()=>{s=1;img.removeAttribute('style');};
   const zoom=(ns,cx,cy)=>{ns=Math.min(5,Math.max(1,ns));if(!base)base=img.clientWidth;if(ns<=1.02){reset();return;}
