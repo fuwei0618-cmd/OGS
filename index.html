@@ -218,6 +218,7 @@ section.tab{padding-top:8px}
 .mshd{cursor:pointer;position:relative;padding-right:96px}.msq{position:absolute;right:0;top:0;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px;font:inherit;font-size:12.5px;color:var(--olive);font-weight:700;cursor:pointer;white-space:nowrap}
 .msq.none{color:var(--muted);font-weight:400;opacity:.7}
 .vq{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.orph.sel{outline:3px solid var(--olive);outline-offset:-3px}.linkish{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .vqi{padding:8px 12px;border-bottom:1px solid var(--line)}.vqi label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .vqi input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:var(--olive)}.vqi span{flex:1;font-size:14.5px;color:var(--ink)}.vqi span small{display:block;font-size:12.5px;color:var(--muted)}
 .vqi.done span{color:var(--muted)}.vqi textarea{width:100%;margin-top:6px;min-height:38px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);resize:vertical}
@@ -764,7 +765,13 @@ if(!D){
   store.set('ogs.v2',D);
 }
 initMe();
-const save=()=>store.set('ogs.v2',D);
+const save=()=>{try{const bk=store.get('ogs.recBk',{});(D.records||[]).forEach(r=>{const o=bk[r.id];if(!o||(r.mod||0)>=(o.mod||0))bk[r.id]=r;});store.set('ogs.recBk',bk);}catch(e){}store.set('ogs.v2',D);};
+/* 防止兩台裝置互相蓋掉：每台都留一份自己看過的紀錄，開 App 時把被蓋掉的補回來 */
+(()=>{const bk=store.get('ogs.recBk',null);if(!bk){save();return;}const del=new Set(D.recDel||[]);let n=0;
+  Object.values(bk).forEach(r=>{if(!r||!r.id||del.has(r.id))return;const i=D.records.findIndex(x=>x.id===r.id);
+    if(i<0){D.records.push(r);n++;}else{const c=D.records[i];const cm=(c.photos?Object.keys(c.photos).length:0)+(c.videos||[]).length,rm=(r.photos?Object.keys(r.photos).length:0)+(r.videos||[]).length;
+      if((r.mod||0)>(c.mod||0)||(!(c.mod)&&!(r.mod)&&rm>cm)){D.records[i]=r;n++;}}});
+  if(n){save();setTimeout(()=>toast(`找回 ${n} 筆被另一台裝置蓋掉的紀錄`),1200);}})();
 /* 放哪一袋：用「第一次用到它時人在哪裡」來分 */
 const BAGS=['住院包','哥哥家','回家後'];
 const BAG_TIP={'住院包':'12/17 帶去醫院，住 4 天。營養品各帶 3–4 份。標「先問醫院」的，醫院常會提供，問過再決定要不要帶。','哥哥家':'出院直接去，休養兩週。兩邊都有的東西，從醫院帶回來接著用。','回家後':'第 3 週以後才用，可以晚點再買。'};
@@ -965,7 +972,7 @@ function initMe(){D.me=D.me||{};document.querySelectorAll('[data-me]').forEach(e
 /* ---------- 照片：先存這台裝置，登入 OneDrive 就上傳到 OGS/media（.jpg，不加密） ---------- */
 const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('ogs-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
   const tx=(mode,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode),s=t.objectStore('m');const q=f(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);}));
-  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
+  return{keys:()=>tx('readonly',s=>s.getAllKeys()),get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
 const urls={};
 async function mediaURL(id){
   if(!id)return '';if(urls[id])return urls[id];
@@ -1148,6 +1155,7 @@ function renderLog(){
     const meta=r.type==='daily'?[r.pain!=null&&r.pain!==''?`疼痛 ${r.pain}/10`:'',r.weight?`體重 ${r.weight} kg`:'',r.food?`吃：${r.food}`:''].filter(Boolean).join('・'):'';
     return `<button class="rcard" data-rec="${r.id}"><div class="h"><b><span class="tag ${r.type}">${TYPES[r.type]}</span>${esc(r.title||'')}</b><small>${fmtS(r.date)}${recTime(r)?' '+recTime(r):''}・${dayTag(r.date)}</small></div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${r.text?`<div class="meta">${esc(r.text)}</div>`:''}${(ph.length+(r.videos||[]).length)?`<div class="thumbs${ph.length+(r.videos||[]).length<4?' few':''}">${ph.map(m=>`<div data-m="${m}"></div>`).join('')}${(r.videos||[]).map(v=>`<div class="vt" data-m="${v.poster||''}"></div>`).join('')}</div>`:''}</button>`;}).join('')
     :`<div class="empty">${logF==='teeth'||logF==='all'?'還沒有紀錄。先按右下角的「＋」拍第一組齒列照，當作起點。':'還沒有這種紀錄。'}</div>`;
+  if(!$('#orphanBtn')){const b=document.createElement('button');b.id='orphanBtn';b.className='linkish';b.textContent='照片不見了？找回沒掛在紀錄上的照片和影片';b.onclick=openOrphans;$('#reclist').after(b);}
   paint($('#log'));
 }
 let cmpA=0,cmpAng='正面咬合';
@@ -1263,13 +1271,34 @@ function recDialog(r,type,asNew,fromDraft){
     const keep=()=>{collect();dirty=JSON.stringify(r)!==snap0;if(dirty)store.set('draft',{r,isNew,ts:Date.now()});};
     let kt;box.addEventListener('input',()=>{clearTimeout(kt);kt=setTimeout(keep,300);});box.addEventListener('change',()=>setTimeout(keep,50));
     const hid=()=>{if(document.visibilityState==='hidden'&&box.isConnected)keep();};document.addEventListener('visibilitychange',hid);window.addEventListener('pagehide',hid);
-    const commit=(msg)=>{collect();const i=D.records.findIndex(x=>x.id===r.id);if(i>=0)D.records[i]=r;else D.records.push(r);save();store.set('draft',null);document.removeEventListener('visibilitychange',hid);close();toast(msg||'存好了');renderLog();};
+    const commit=(msg)=>{collect();r.mod=Date.now();const i=D.records.findIndex(x=>x.id===r.id);if(i>=0)D.records[i]=r;else D.records.push(r);save();store.set('draft',null);document.removeEventListener('visibilitychange',hid);close();toast(msg||'存好了');renderLog();};
     box.__leave=()=>{keep();if(!dirty){store.set('draft',null);return true;}
       if(confirm('剛剛寫的還沒存。\n按「確定」存起來，按「取消」就不要了。')){commit('幫你存好了');return false;}store.set('draft',null);return true;};
     box.querySelector('[data-ok]').onclick=()=>commit();
-    const d=box.querySelector('[data-del]');if(d)d.onclick=()=>{if(!confirm('確定刪除這筆紀錄？'))return;D.records=D.records.filter(x=>x.id!==r.id);save();store.set('draft',null);close();renderLog();};
+    const d=box.querySelector('[data-del]');if(d)d.onclick=()=>{if(!confirm('確定刪除這筆紀錄？'))return;D.recDel=[...(D.recDel||[]),r.id];D.records=D.records.filter(x=>x.id!==r.id);save();store.set('draft',null);close();renderLog();};
   });
 }
+
+/* 找回孤兒照片：媒體還在（這台或 OneDrive），但沒有任何紀錄用到 */
+const idTime=id=>{const t=parseInt(String(id).slice(0,8),36);return t>1.6e12&&t<2.2e12?t:0;};
+async function listOrphans(){const used=JSON.stringify(D);const out={};
+  try{(await IDB.keys()||[]).forEach(k=>{if(!used.includes(k))out[k]={id:k,ext:'jpg',local:1};});}catch(e){}
+  if(window.OriginaSync){try{const tok=await OriginaSync.getToken();if(tok){let url=`https://graph.microsoft.com/v1.0/me/drive/special/approot:/${encodeURIComponent(OriginaSync.folder())}/media:/children?$top=999&$select=name`;
+    while(url){const r=await fetch(url,{headers:{Authorization:'Bearer '+tok}});if(!r.ok)break;const j=await r.json();(j.value||[]).forEach(f=>{const m=f.name.match(/^(.+)\.([a-z0-9]+)$/i);if(!m)return;const id=m[1],ext=m[2].toLowerCase();if(used.includes(id))return;out[id]={...(out[id]||{}),id,ext};});url=j['@odata.nextLink'];}}}catch(e){}}
+  for(const o of Object.values(out)){if(o.local&&o.ext==='jpg'){const b=await IDB.get(o.id).catch(()=>null);if(b&&(b.type||'').startsWith('video/')){o.ext=vext(b);}}}
+  const L=Object.values(out).map(o=>({...o,t:idTime(o.id),v:o.ext!=='jpg'}));
+  L.filter(o=>o.v).forEach(v=>{const p=L.filter(x=>!x.v&&!x.poster&&x.t>=v.t&&x.t-v.t<180000).sort((a,b)=>a.t-b.t)[0];if(p){p.poster=1;v.poster=p.id;}});
+  return L.filter(o=>!(!o.v&&o.poster)).sort((a,b)=>b.t-a.t);}
+async function openOrphans(){toast('找找看⋯⋯');const L=await listOrphans();
+  if(!L.length){dialog('<h3>找回照片</h3><p class="lede">沒有找到沒掛在紀錄上的照片或影片。如果是在另一台裝置拍的，請在那台打開 App 再找一次。</p><div class="acts"><button class="pri" data-x>好</button></div>',()=>{});return;}
+  const day=t=>t?new Date(t+8*36e5).toISOString().slice(0,10):'不知道日期';const G={};L.forEach(o=>(G[day(o.t)]=G[day(o.t)]||[]).push(o));
+  dialog(`<h3>找回照片（${L.length}）</h3><p class="lede">點選要找回的，再按下面的按鈕做成一筆紀錄。</p>${Object.entries(G).map(([d,a])=>`<div class="fld">${d==='不知道日期'?d:fmtS(d)+'・'+dayTag(d)}</div><div class="shots">${a.map(o=>`<button type="button" class="shot has orph${o.v?' vid':''}" data-oid="${o.id}" data-m="${o.v?(o.poster||''):o.id}">${o.v?'<i class="play">▶</i>':''}</button>`).join('')}</div>`).join('')}
+    <div class="acts"><button data-x>取消</button><button class="pri" data-og>做成每日紀錄</button></div>`,(box,close)=>{paint(box);
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-oid]');if(b)b.classList.toggle('sel');});
+    box.querySelector('[data-og]').onclick=()=>{const sel=[...box.querySelectorAll('.orph.sel')].map(b=>L.find(o=>o.id===b.dataset.oid));if(!sel.length){toast('先點選照片');return;}
+      const t=Math.min(...sel.map(o=>o.t||Date.now()));const d=new Date(t+8*36e5).toISOString();
+      const r={id:uid(),type:'daily',date:d.slice(0,10),time:d.slice(11,16),photos:sel.filter(o=>!o.v).map(o=>o.id),videos:sel.filter(o=>o.v).map(o=>({id:o.id,ext:o.ext,poster:o.poster||''})),at:Date.now(),text:''};
+      close();recDialog(r,'daily',true);};});}
 
 /* ---------- 物品 ---------- */
 const ST={buy:'要買',got:'已買',use:'在用'},ST_TASK={buy:'要辦',got:'辦好'};
