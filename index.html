@@ -1699,6 +1699,17 @@ $('#sccats').addEventListener('click',e=>{const b=e.target.closest('[data-scat]'
 renderScenes();
 /* ---------- 新增（右下＋）、分頁、備份 ---------- */
 document.addEventListener('click',e=>{const n=e.target.closest('[data-new]');if(n)recDialog(null,n.dataset.new);});
+
+/* 日晷紀錄按「也給正顎」→ 先放進 OneDrive 的 Inbox/ogs.json，這裡打開時收進來 */
+let inboxBusy=false;
+async function pullInbox(){if(inboxBusy||!window.OriginaSync)return;inboxBusy=true;
+  try{if(!(await OriginaSync.getToken()))return;const ib=await OriginaSync.api.getJSON('Inbox/ogs.json');if(!ib||!(ib.items||[]).length)return;
+    let n=0;ib.items.forEach(j=>{const r=D.records.find(x=>x.id===j.id);
+      if(!r){D.records.push({id:j.id,type:'note',date:j.date||todayStr(),time:j.time||'',title:j.title||'',text:j.text||'',photos:[],videos:[],at:Date.now(),from:'日晷'});n++;}
+      else if(r.text!==j.text||r.title!==j.title){r.title=j.title||'';r.text=j.text||'';r.date=j.date||r.date;r.time=j.time||r.time;r.at=Date.now();n++;}});
+    save();await OriginaSync.api.putJSON('Inbox/ogs.json',{items:[]});if(n){toast('從日晷收到 '+n+' 筆紀錄');try{renderLog()}catch(e){}}}
+  catch(e){}finally{inboxBusy=false;}}
+setTimeout(pullInbox,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pullInbox,800);});
 /* 上次沒存的草稿：打開時問要不要接著寫 */
 setTimeout(()=>{const d=store.get('draft',null);if(!d||!d.r)return;if(Date.now()-d.ts>14*864e5){store.set('draft',null);return;}
   const t=new Date(d.ts),when=(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
