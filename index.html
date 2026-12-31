@@ -768,7 +768,14 @@ if(!D){
   store.set('ogs.v2',D);
 }
 initMe();
-const save=()=>{try{const bk=store.get('ogs.recBk',{});(D.records||[]).forEach(r=>{const o=bk[r.id];if(!o||(r.mod||0)>=(o.mod||0))bk[r.id]=r;});store.set('ogs.recBk',bk);}catch(e){}store.set('ogs.v2',D);};
+const SKIPK=['_kt','records','bagV'];
+const keySnap=()=>{const KT=D._kt||(D._kt={});const sn=store.get('ogs.bk2',{});Object.keys(D).forEach(k=>{if(SKIPK.includes(k))return;const j=JSON.stringify(D[k]);if(!sn[k])sn[k]={j,t:KT[k]||0};else if(sn[k].j!==j){KT[k]=Date.now();sn[k]={j,t:KT[k]};}});store.set('ogs.bk2',sn);};
+const save=()=>{try{keySnap();}catch(e){}try{const bk=store.get('ogs.recBk',{});(D.records||[]).forEach(r=>{const o=bk[r.id];if(!o||(r.mod||0)>=(o.mod||0))bk[r.id]=r;});store.set('ogs.recBk',bk);}catch(e){}store.set('ogs.v2',D);};
+/* 購物車、回診問題、飲食表等：每一塊記最後修改時間，被另一台較舊的版本蓋掉時補回 */
+(()=>{const sn=store.get('ogs.bk2',null);if(!sn)return;const KT=D._kt||(D._kt={});let n=0;
+  Object.entries(sn).forEach(([k,o])=>{if(SKIPK.includes(k))return;const j=JSON.stringify(D[k]);if(o.j===j)return;
+    if((o.t||0)>(KT[k]||0)){try{D[k]=JSON.parse(o.j);KT[k]=o.t;n++;}catch(e){}}else{sn[k]={j,t:KT[k]||0};}});
+  store.set('ogs.bk2',sn);if(n){store.set('ogs.v2',D);setTimeout(()=>toast(`補回 ${n} 個被另一台裝置蓋掉的地方`),1500);}})();
 /* 防止兩台裝置互相蓋掉：每台都留一份自己看過的紀錄，開 App 時把被蓋掉的補回來 */
 (()=>{const bk=store.get('ogs.recBk',null);if(!bk){save();return;}const del=new Set(D.recDel||[]);let n=0;
   Object.values(bk).forEach(r=>{if(!r||!r.id||del.has(r.id))return;const i=D.records.findIndex(x=>x.id===r.id);
