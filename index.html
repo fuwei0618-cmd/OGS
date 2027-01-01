@@ -980,6 +980,12 @@ if(D.bagV<45){const VQ=D.visitQ||{};const k=VQ['術後兩週回診・回家住']
   L.forEach(q=>{if(q.t&&q.t.startsWith&&G.some(g=>g.t===q.t))return;const gi=G.findIndex(g=>g.re.test(q.t));if(known.test(q.t)){if(gi>=0&&q.ans)ans[gi].push(q.ans);return;}if(gi>=0){G[gi].n.push(q.t.replace(/[？?]?$/,'？'));if(q.ans)ans[gi].push(q.ans);}else rest.push(q);});
   if(VQ[k]){VQ[k]=[...G.map((g,i)=>({t:g.t,n:g.n.map(x=>'・'+x).join('\n'),done:false,ans:ans[i].join('\n')})),...rest];}
   D.bagV=45;save();}
+if(D.bagV<46){const VQ=D.visitQ||{};const k=VQ['術後兩週回診・回家住']?'術後兩週回診・回家住':'術後兩週回診';const L=VQ[k]||[];
+  const re=/漱口水|含酒精|這瓶什麼時候開始用/;const i0=L.findIndex(q=>re.test(q.t));
+  if(i0>=0){const M=L.filter(q=>re.test(q.t));const row={t:'漱口水：寶馬生（Chlorhexidine 0.2%，含 4.1% 酒精）',n:['・現在可以用嗎？不是說不能用含酒精的？有傷口會刺激嗎？','・需要的話可以換無酒精的嗎？','・什麼時候開始、用多久、一天幾次？（藥單：一次性給藥・適量，360mL，效期 2027/1/17）'].join('\n'),done:M.every(q=>q.done),ans:M.map(q=>q.ans).filter(Boolean).join('\n')};
+    const rest=L.filter(q=>!re.test(q.t));rest.splice(Math.min(i0,rest.length),0,row);VQ[k]=rest;}
+  (VQ[k]||[]).forEach(q=>{if(q.n&&q.n.includes('\n')){const seen=new Set();q.n=q.n.split('\n').filter(x=>{const y=x.replace(/[？?\s]/g,'');if(seen.has(y))return false;seen.add(y);return true;}).join('\n');}});
+  D.bagV=46;save();}
 
 /* 修補：同步後如果每袋數量不見了，照預設補回 */
 {let fix=false;D.items.forEach(it=>{if(Object.keys(it.bq||{}).length||it.cat==='術前事務'||it.cat==='日常在用')return;const n=NEW4.find(x=>x[0]===it.name);const r=n?n[2]:(BQ_RULE.find(([k])=>it.name.includes(k))||[])[1];if(r){it.bq={...r};fix=true;}});if(fix)save();}
