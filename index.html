@@ -219,7 +219,9 @@ section.tab{padding-top:8px}
 .mshd{cursor:pointer;position:relative;padding-right:96px}.msq{position:absolute;right:0;top:0;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px;font:inherit;font-size:12.5px;color:var(--olive);font-weight:700;cursor:pointer;white-space:nowrap}
 .msq.none{color:var(--muted);font-weight:400;opacity:.7}
 .vq{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.orph.sel{outline:3px solid var(--olive);outline-offset:-3px}.spns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.spn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}.spn i{font-style:normal;font-size:14px}.spn.spa{padding:5px 10px;color:var(--muted);border-style:dashed}
+.orph.sel{outline:3px solid var(--olive);outline-offset:-3px}.upbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--clay-ink);background:var(--tan);border-radius:10px;padding:6px 10px;margin-bottom:8px}.upbar button{margin-left:auto;border:0;border-radius:99px;background:var(--olive);color:#fff;font:inherit;font-size:12.5px;padding:3px 12px;cursor:pointer}
+[data-m].miss{position:relative}[data-m].miss::after{content:'另一台還沒上傳';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--muted);padding:6px}
+.spns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.spn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none}.spn i{font-style:normal;font-size:14px}.spn.spa{padding:5px 10px;color:var(--muted);border-style:dashed}
 .linkish{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .vqi small{white-space:pre-line}
 .vqi{padding:8px 12px;border-bottom:1px solid var(--line)}.vqi label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
@@ -1144,7 +1146,7 @@ async function viewVideo(v){
   sc.innerHTML=`<video controls playsinline autoplay src="${src}"></video>`;}
 const vTile=(v,i)=>`<div class="shot has vid" data-m="${v.poster||''}" data-vid="${v.id}" data-vi="${i}"><i class="play">▶</i><small class="vp"${vStatus(v.id)?'':' hidden'}>${vStatus(v.id)}</small><button type="button" class="rm" data-rm aria-label="拿掉這支影片">✕</button></div>`;
 setTimeout(uploadPending,4000);setTimeout(uploadVideos,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){uploadPending();uploadVideos();}});
-function paint(root){(root||document).querySelectorAll('[data-m]').forEach(async el=>{const u=await mediaURL(el.dataset.m);if(u)el.style.backgroundImage=`url("${u}")`;});}
+function paint(root){(root||document).querySelectorAll('[data-m]').forEach(async el=>{const u=await mediaURL(el.dataset.m);if(u){el.style.backgroundImage=`url("${u}")`;el.classList.remove('miss');}else if(el.dataset.m){el.classList.add('miss');}});}
 
 /* ---------- 首頁 ---------- */
 const c=$('#count');
@@ -1173,7 +1175,8 @@ const TYPES={teeth:'齒列照',daily:'每日紀錄',note:'筆記'};
 let logF='all',cmp=false;
 const dense=diff<=7&&post<=30;
 function renderLog(){
-  $('#pins').innerHTML=`<div class="spns">${(D.pins||[]).map((x,i)=>x.note?`<button class="spn" data-pinn="${esc(x.note)}" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</button>`:`<a class="spn" href="${esc(x.u)}" target="_blank" rel="noopener" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</a>`).join('')}<button class="spn" data-export><i class="ico ic-export"></i>匯出</button><button class="spn spa" data-pinadd aria-label="加一個">＋</button></div>`;
+  const pend=store.get('ogs.pending',[]).length+store.get('ogs.pendingV',[]).length;
+  $('#pins').innerHTML=(pend?`<div class="upbar">☁️ 這台還有 ${pend} 個照片／影片沒上傳，另一台會看不到<button data-upnow>現在上傳</button></div>`:'')+`<div class="spns">${(D.pins||[]).map((x,i)=>x.note?`<button class="spn" data-pinn="${esc(x.note)}" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</button>`:`<a class="spn" href="${esc(x.u)}" target="_blank" rel="noopener" data-pini="${i}"><i>${esc(x.ic||'📄')}</i>${esc(x.t)}</a>`).join('')}<button class="spn" data-export><i class="ico ic-export"></i>匯出</button><button class="spn spa" data-pinadd aria-label="加一個">＋</button></div>`;
   $('#dense').innerHTML=false&&dense?(()=>{const done=D.records.some(r=>r.type==='daily'&&r.date===todayStr());return `<div class="banner"><span>密集紀錄期（術前一週到術後一個月）：${done?'今天記好了 ✓':'今天還沒記'}</span><button data-new="daily">${done?'再記一筆':'記今天'}</button></div>`;})():'';
   $('#logchips').innerHTML=[['all','全部'],['teeth','齒列照'],['daily','每日紀錄'],['note','筆記']].map(([k,t])=>`<button data-lf="${k}" aria-pressed="${logF===k&&!cmp}">${t}</button>`).join('')+`<button data-cmp aria-pressed="${cmp}">前後比較</button>`;
   const L=D.records.filter(r=>logF==='all'||r.type===logF).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(recTime(b)||'').localeCompare(recTime(a)||'')||(b.at||0)-(a.at||0));
@@ -1345,6 +1348,7 @@ let pinT;document.addEventListener('pointerdown',e=>{const a=e.target.closest('[
 ['pointerup','pointercancel','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{if(pinT&&pinT!=='done'&&(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>4)){clearTimeout(pinT);pinT=null;}}));
 document.addEventListener('click',e=>{if(pinT==='done'&&e.target.closest('[data-pini]')){e.preventDefault();pinT=null;return;}
   const pn=e.target.closest('[data-pinn]');if(pn){const r=D.records.find(x=>x.id===pn.dataset.pinn);if(r)recView(r);else toast('找不到這筆筆記');return;}
+  if(e.target.closest('[data-upnow]')){toast('上傳中⋯⋯');(async()=>{try{if(!(await OriginaSync.getToken())){toast('要先登入 OneDrive');return;}}catch(_){toast('要先登入 OneDrive');return;}await uploadPending();try{await uploadVideos();}catch(_){}const n=store.get('ogs.pending',[]).length;toast(n?`還有 ${n} 張沒傳上去，網路穩一點再試`:'都上傳好了');renderLog();})();return;}
   if(e.target.closest('[data-export]')){exportAll();return;}
   if(e.target.closest('[data-pinadd]')){const t=prompt('名稱');if(!t)return;const u=prompt('連結（貼上網址）');if(!u)return;(D.pins=D.pins||[]).push({t,u:u.trim(),ic:'📄'});save();renderLog();}});
 
