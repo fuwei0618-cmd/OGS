@@ -1332,6 +1332,12 @@ async function openOrphans(){toast('找找看⋯⋯');const L=await listOrphans(
       const r={id:uid(),type:'daily',date:d.slice(0,10),time:d.slice(11,16),photos:sel.filter(o=>!o.v).map(o=>o.id),videos:sel.filter(o=>o.v).map(o=>({id:o.id,ext:o.ext,poster:o.poster||''})),at:Date.now(),text:''};
       close();recDialog(r,'daily',true);};});}
 
+/* 點「另一台還沒上傳」的格子：查這張照片到底在哪 */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-m].miss');if(!el)return;e.preventDefault();e.stopPropagation();const id=el.dataset.m;
+  const here=!!(await IDB.get(id).catch(()=>null));let cloud='沒登入 OneDrive，查不到';
+  try{if(window.OriginaSync&&await OriginaSync.getToken()){const b=await OriginaSync.api.getBlob(`${OriginaSync.folder()}/media/${id}.jpg`);cloud=b?'有（重新整理就會出現）':'沒有';if(b){await IDB.put(id,b).catch(()=>{});}}}catch(_){cloud='連不上，稍後再試';}
+  const pend=store.get('ogs.pending',[]).includes(id);
+  dialog(`<h3>這張照片在哪裡？</h3><p class="lede">這台裝置：${here?'有':'沒有'}${pend?'（等著上傳）':''}<br>OneDrive：${cloud}</p><p class="lede">${here||cloud.startsWith('有')?'':'兩邊都沒有，代表照片在另一台，而且還沒傳上來。請打開另一台的正顎手冊，到紀錄頁按「現在上傳」。'}</p><div class="acts"><button class="pri" data-x>好</button></div>`,()=>{});},true);
 /* 匯出全部紀錄：文字檔，給 Claude 整理報告 */
 function exportAll(){const L=[...D.records].sort((a,b)=>(a.date+(recTime(a)||'')).localeCompare(b.date+(recTime(b)||'')));
   const out=[`# 正顎手冊・全部紀錄（匯出於 ${todayStr()}）`,`手術日：2026-12-18`,''];
